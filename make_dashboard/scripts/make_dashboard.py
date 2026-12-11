@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["openpyxl>=3.1"]
 # ///
-"""make-dashboard: 퇴직위험_결과_YYYYMM.xlsx → dashboard_YYYYMM.html + dashboard_share_YYYYMM.html
+"""make_dashboard: 퇴직위험_결과_YYYYMM.xlsx → dashboard.html + dashboard_share.html
 
 DASHBOARD_PLAN.md를 코드로 옮긴 것이다. 대시보드는 보여주기만 한다. 점수와 등급은 다시 계산하지 않는다.
 
@@ -307,9 +307,8 @@ def run(result_path, source_path, out_dir):
     if [c for c in checks if not c["ok"]]:
         return 1, {"status": "failed", "checks": checks}
     os.makedirs(out_dir, exist_ok=True)
-    ym = f"{base.year:04d}{base.month:02d}"     # 달마다 따로 남긴다 (지난달 화면을 덮어쓰지 않게)
-    dash_path = os.path.join(out_dir, f"dashboard_{ym}.html")
-    share_path = os.path.join(out_dir, f"dashboard_share_{ym}.html")
+    # 핸드북이 정한 이름. 같은 폴더에 다시 만들면 덮어쓰므로 달마다 남기려면 달별 폴더에 만든다
+    dash_path, share_path = os.path.join(out_dir, "dashboard.html"), os.path.join(out_dir, "dashboard_share.html")
     with open(dash_path, "w", encoding="utf-8") as f:
         f.write(dash)
     with open(share_path, "w", encoding="utf-8") as f:
