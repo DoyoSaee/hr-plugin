@@ -45,7 +45,12 @@ hr-plugin/
 ├── hr-risk/               SKILL.md · scripts/hr_risk.py · references/rules.md
 ├── make_dashboard/        SKILL.md · DASHBOARD_PLAN.md · scripts/make_dashboard.py · assets/
 ├── PLAN.md                hr-risk 기준 문서 (판단 기준과 출처)
+├── 결정기록.md             사람이 정한 판단 기준 20개와 이유
 └── 고도화기록/             AI가 처음 쓴 초안과 버전별 기록 (무엇을 왜 고쳤는지 비교용)
 ```
 
+판단 기준(무엇을 신호로 볼지, 상/중/하를 어떻게 나눌지)은 AI가 아니라 사람이 정했습니다. 이유까지 [결정기록.md](결정기록.md)에 있습니다.
+
 데이터 엑셀, 실행 결과, Claude 앱용 압축 파일(`hr-risk.zip`, `make_dashboard.zip`)은 저장소에 올리지 않습니다(`.gitignore`). 함께 테스트한 데이터는 수업용 가상 합성 데이터입니다.
+
+라이선스: MIT
