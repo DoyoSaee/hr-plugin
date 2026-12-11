@@ -5,6 +5,7 @@
   "author": {
     "name": "DoyoSaee"
   },
+  "license": "MIT",
   "keywords": ["hr", "attrition", "dashboard", "skills"],
   "skills": ["./hr-risk", "./make_dashboard"]
 }
