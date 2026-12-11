@@ -31,6 +31,7 @@ model-test/runs/*/log.jsonl
 model-test/runs/*/err.txt
 model-test/progress*.txt
 # 10부 시험 결과 화면(가상 T1~T3)은 올린다
+!model-test/model-ab-votes_*.csv
 !model-test/runs/*/dashboard_share.html
 # 강제판 T3 2회차는 시험 입력이 아닌 수업 데이터로 만든 화면이라 올리지 않는다
 model-test/runs/haiku-forced_T3_2/dashboard_share.html
