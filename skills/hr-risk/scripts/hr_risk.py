@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
@@ -441,8 +442,47 @@ def sentence(key, v, m):
     return f"{prefix} 회사 평균보다 {word} (본인 {mine} · 평균 {mean})"
 
 
+# ── 가명 번호 (달이 바뀌어도 같은 사람은 같은 번호: 결정 20) ─────────────────
+def find_prev_alias(out_dir, ym):
+    """저장 폴더에서 이번 달까지의 가장 최근 가명표 경로. 없으면 None."""
+    best = None
+    if os.path.isdir(out_dir):
+        for f in os.listdir(out_dir):
+            m = re.fullmatch(r"가명표_(\d{6})\.xlsx", unicodedata.normalize("NFC", f))
+            if m and m[1] <= ym and (best is None or m[1] > best[0]):
+                best = (m[1], os.path.join(out_dir, f))
+    return best[1] if best else None
+
+
+def load_alias(path):
+    """가명표 → ({사번: 가명 번호}, 가명 시작 연월). 시작 연월이 없는 옛 표는 파일 이름의 연월."""
+    wb = load_workbook(path, read_only=True, data_only=True)
+    mapping = {str(r[1]): str(r[0]) for r in list(wb["가명표"].iter_rows(values_only=True))[1:]
+               if r and r[0] and r[1] is not None}
+    start = None
+    if "정보" in wb.sheetnames:
+        start = next((str(r[1]) for r in wb["정보"].iter_rows(values_only=True) if r and r[0] == "가명 시작"), None)
+    wb.close()
+    if start is None:
+        m = re.search(r"(\d{6})", unicodedata.normalize("NFC", os.path.basename(path)))
+        start = m[1] if m else None
+    return mapping, start
+
+
+def assign_alias(emps, AS, ym, prev_path):
+    """지난 가명표가 있으면 번호를 이어 쓰고, 새로 온 사람만 다음 번호를 준다.
+    처음이면 사번 순서가 드러나지 않게 해시 순서로 매긴다. 나간 사람 번호는 다시 쓰지 않는다."""
+    mapping, start = (load_alias(prev_path) if prev_path else ({}, None))
+    start = start or ym
+    new = sorted((e for e in emps if e not in mapping), key=lambda e: hashlib.sha256(f"{e}|{AS}".encode()).hexdigest())
+    top = max((int(a[2:]) for a in mapping.values() if re.fullmatch(r"P-\d+", a)), default=0)
+    for i, e in enumerate(new):
+        mapping[e] = f"P-{top + i + 1:03d}"
+    return mapping, start, len(new)
+
+
 # ── 메인 ────────────────────────────────────────────────────────────────
-def run(input_path, out_dir):
+def run(input_path, out_dir, prev_alias=None):
     sheets = read_sheets(input_path)
     AS = base_date_of(sheets)
     missing = missing_sheets(sheets)
@@ -464,9 +504,14 @@ def run(input_path, out_dir):
     grade, rank, k1, k2 = assign_grades({e: r["score"] for e, r in scored.items()})
     N, total = len(scored), len(emps)
 
-    # 가명 번호: 사번 순서가 드러나지 않게 해시 순서로 매긴다
-    order = sorted(emps, key=lambda e: hashlib.sha256(f"{e}|{AS}".encode()).hexdigest())
-    alias = {e: f"P-{i + 1:03d}" for i, e in enumerate(order)}
+    # 가명 번호: 지난 가명표를 이어 쓴다 (--alias로 주거나, 저장 폴더에서 찾는다)
+    ym = f"{AS.year:04d}{AS.month:02d}"
+    prev_alias = prev_alias or find_prev_alias(out_dir, ym)
+    alias_all, alias_start, alias_new = assign_alias(emps, AS, ym, prev_alias)
+    alias = {e: alias_all[e] for e in emps}
+    alias_note = (f"{alias_start[:4]}-{alias_start[4:]}부터 같은 사람은 같은 번호. "
+                  + (f"{os.path.basename(prev_alias)}를 이어 씀 · 새 번호 {alias_new}명" if prev_alias
+                     else "지난 가명표가 없어 이번에 새로 매김"))
 
     # 직원별
     emp_rows = []
@@ -576,6 +621,8 @@ def run(input_path, out_dir):
         ["인원", f"전체 {total}명 = 상 {c['상']} + 중 {c['중']} + 하 {c['하']} + 미분류 {len(unclassified)}"],
         ["상 비율", f"상 {c['상']}명 / 전체 {total}명 ({c['상'] / total * 100:.1f}%) · 점수 받은 사람 {N}명"],
         ["지운 기록 (기준일 뒤)", ", ".join(f"{k} {v}건" for k, v in removed.items() if v)],
+        ["가명 시작", alias_start],
+        ["가명 번호", alias_note],
         *([["빠진 시트", "; ".join(f"{sh} (쓰는 신호: {', '.join(n)})" for sh, n in missing.items())]] if missing else []),
         ["요약 1", line1],
         ["요약 2", line2],
@@ -589,7 +636,6 @@ def run(input_path, out_dir):
 
     # 쓰기 → 검수 → 통과하면 이름 확정
     os.makedirs(out_dir, exist_ok=True)
-    ym = f"{AS.year:04d}{AS.month:02d}"
     final_path = os.path.join(out_dir, f"퇴직위험_결과_{ym}.xlsx")
     alias_path = os.path.join(out_dir, f"가명표_{ym}.xlsx")
     fd, tmp_path = tempfile.mkstemp(suffix=".xlsx", dir=out_dir)
@@ -641,18 +687,24 @@ def run(input_path, out_dir):
         return 1, {"status": "failed", "checks": checks}
     os.replace(tmp_path, final_path)
 
+    # 가명표: 나간 사람 번호도 남겨 다시 쓰지 않는다. 다음 달 hr-risk가 이 표를 이어 쓴다
     awb = Workbook()
     a = awb.active
     a.title = "가명표"
-    a.append(["가명 번호", "사번"])
-    for e in order:
-        a.append([alias[e], e])
+    a.append(["가명 번호", "사번", f"{AS} 재직"])
+    for e, p in sorted(alias_all.items(), key=lambda t: t[1]):
+        a.append([p, e, "예" if e in emps else ""])
+    info = awb.create_sheet("정보")
+    info.append(["가명 시작", alias_start])
+    info.append(["이 표의 기준일", str(AS)])
+    info.append(["안내", "다음 달 hr-risk가 이 표를 이어 써서 같은 사람에게 같은 번호를 준다. 지우거나 다른 폴더로 옮기면 번호가 새로 매겨진다. 사번이 들어 있으니 HR 컴퓨터에만 둔다."])
     awb.save(alias_path)
 
     return 0, {
         "status": "ok",
         "result_file": final_path,
         "alias_file": alias_path,
+        "alias": {"start": alias_start, "from": os.path.basename(prev_alias) if prev_alias else None, "new": alias_new},
         "base_date": str(AS),
         "counts": {"전체": total, "점수 대상": N, "상": c["상"], "중": c["중"], "하": c["하"], "미분류": len(unclassified)},
         "top_ratio": f"{c['상'] / total * 100:.1f}%",
@@ -727,12 +779,14 @@ def main():
     ap = argparse.ArgumentParser(description="인사 데이터 엑셀로 퇴사 위험 순서(상/중/하)를 만든다")
     ap.add_argument("--input", required=True, help="인사 데이터 엑셀 경로")
     ap.add_argument("--out", default=".", help="결과를 저장할 폴더 (기본: 현재 폴더)")
+    ap.add_argument("--alias", help="이어 쓸 지난 가명표 (기본: 저장 폴더에서 이번 달까지의 가장 최근 가명표)")
     args = ap.parse_args()
-    if not os.path.exists(args.input):
-        print(json.dumps({"status": "stopped", "reason": f"입력 파일이 없습니다: {args.input}"}, ensure_ascii=False))
-        sys.exit(2)
+    for p in (args.input, args.alias):
+        if p and not os.path.exists(p):
+            print(json.dumps({"status": "stopped", "reason": f"파일이 없습니다: {p}"}, ensure_ascii=False))
+            sys.exit(2)
     try:
-        code, out = run(args.input, args.out)
+        code, out = run(args.input, args.out, args.alias)
     except Stop as e:
         print(json.dumps({"status": "stopped", "reason": str(e)}, ensure_ascii=False))
         sys.exit(2)

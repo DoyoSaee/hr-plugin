@@ -98,7 +98,7 @@ details[open] summary{margin-bottom:10px}
 
   <section aria-labelledby="h2s">
     <h2 id="h2s">2. 직원 목록</h2>
-    <p class="h2sub">순위 순서. 근거는 회사 평균과 비교한 사실만 적습니다(첫 문장만 보이고 「+2」를 누르면 나머지가 펼쳐집니다). 메모는 이 브라우저에만 저장됩니다.</p>
+    <p class="h2sub">순위 순서. 근거는 회사 평균과 비교한 사실만 적습니다(첫 문장만 보이고 「+2」를 누르면 나머지가 펼쳐집니다). 메모는 이 브라우저에만 저장되고, 가명 번호가 이어지면 다음 달 화면에서도 그대로 보입니다.</p>
     <div style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap">
       <button id="m-export" type="button">메모 내보내기 (JSON)</button>
       <button id="m-import" type="button">메모 불러오기</button>
@@ -151,14 +151,17 @@ details[open] summary{margin-bottom:10px}
   const el = (tag, props, ...kids) => { const n = document.createElement(tag); if (props) Object.assign(n, props); for (const k of kids) if (k != null) n.append(k); return n; };
   const GRADES = ['상','중','하','미분류'];
   const STATUSES = ['미확인','지켜보는 중','확인함'];
-  const MEMO_KEY = 'hr-memo-' + D.meta.base_date;
+  // 가명 번호가 달마다 이어지면(같은 「가명 시작」) 메모도 이어 쓴다. 옛 결과는 기준일별로 따로 둔다
+  const SERIES = D.meta.alias_start || D.meta.base_date;
+  const MEMO_KEY = 'hr-memo-' + SERIES;
   let memo = {};
   try { memo = JSON.parse(localStorage.getItem(MEMO_KEY) || '{}') || {}; } catch (e) { memo = {}; }
   const saveMemo = () => { try { localStorage.setItem(MEMO_KEY, JSON.stringify(memo)); } catch (e) {} };
   const gradeOf = e => e.grade || '미분류';
   const statusOf = e => (memo[e.id] && memo[e.id].status) || '미확인';
 
-  $('meta').textContent = `기준일 ${D.meta.base_date} · 결과 파일 ${D.meta.result_file}` + (D.meta.source_file ? ` · 원본 ${D.meta.source_file}` : ' · 원본 없음');
+  $('meta').textContent = `기준일 ${D.meta.base_date} · 결과 파일 ${D.meta.result_file}` + (D.meta.source_file ? ` · 원본 ${D.meta.source_file}` : ' · 원본 없음')
+    + (D.meta.alias_start ? ` · 가명 번호는 ${D.meta.alias_start.slice(0, 4)}-${D.meta.alias_start.slice(4)}부터 같은 사람에게 같은 번호` : '');
 
   // ── 필터 ───────────────────────────────────────────────
   const state = { div: '', team: '', q: '', grades: new Set(), status: '' };
@@ -340,7 +343,7 @@ details[open] summary{margin-bottom:10px}
   // ── 메모 내보내기 / 불러오기 ───────────────────────────
   const msg = t => { $('m-msg').textContent = t; };
   $('m-export').onclick = () => {
-    const blob = new Blob([JSON.stringify({base_date: D.meta.base_date, memo}, null, 2)], {type: 'application/json'});
+    const blob = new Blob([JSON.stringify({base_date: D.meta.base_date, alias_start: D.meta.alias_start, memo}, null, 2)], {type: 'application/json'});
     const a = el('a', {href: URL.createObjectURL(blob), download: `HR메모_${D.meta.base_date}.json`});
     document.body.append(a); a.click(); a.remove();
     msg('메모를 파일로 내보냈습니다.');
@@ -350,8 +353,11 @@ details[open] summary{margin-bottom:10px}
     const f = ev.target.files[0]; if (!f) return;
     try {
       const obj = JSON.parse(await f.text());
-      if (obj.base_date !== D.meta.base_date) { msg(`기준일이 다른 메모라 불러오지 않았습니다 (파일 ${obj.base_date} · 화면 ${D.meta.base_date}).`); return; }
-      memo = obj.memo || {}; saveMemo(); render(); msg('메모를 불러왔습니다.');
+      // 같은 가명 묶음이면 다른 달 메모도 받는다. 묶음이 다르면 같은 번호가 다른 사람이라 받지 않는다
+      const same = D.meta.alias_start ? obj.alias_start === D.meta.alias_start : obj.base_date === D.meta.base_date;
+      if (!same) { msg(`가명 번호가 이어지지 않는 메모라 불러오지 않았습니다 (파일 ${obj.alias_start || obj.base_date} · 화면 ${SERIES}). 같은 번호가 다른 사람일 수 있습니다.`); return; }
+      memo = obj.memo || {}; saveMemo(); render();
+      msg(obj.base_date === D.meta.base_date ? '메모를 불러왔습니다.' : `${obj.base_date} 메모를 이어서 불러왔습니다.`);
     } catch (e) { msg('메모 파일을 읽지 못했습니다. 내보내기로 만든 JSON 파일인지 확인해 주세요.'); }
     ev.target.value = '';
   };

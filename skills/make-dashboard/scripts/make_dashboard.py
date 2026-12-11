@@ -288,7 +288,9 @@ def run(result_path, source_path, out_dir):
     notes = [(k, v) for k, v in kv if k.startswith("반례") or k == "한계" or k.startswith("지운 기록") or k == "빠진 시트"]
     data = {
         "meta": {"base_date": str(base), "result_file": os.path.basename(result_path),
-                 "source_file": os.path.basename(source_path) if source_path else ""},
+                 "source_file": os.path.basename(source_path) if source_path else "",
+                 # 가명 번호가 같은 사람을 가리키는 묶음. 같은 묶음이면 HR 메모를 달이 바뀌어도 이어 쓴다
+                 "alias_start": next((v for k, v in kv if k == "가명 시작"), "")},
         "summary": summary, "employees": employees, "teams": teams,
         "heat": heat, "heat_reason": heat_reason, "trend": trend, "trend_reason": trend_reason,
         "signals": [[("" if v is None else str(v)) for v in r] for r in signals] if signals else None,
