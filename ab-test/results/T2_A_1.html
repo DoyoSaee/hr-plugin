@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴사 위험 요약 (공유용)</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; margin: 0; padding: 32px; color: #1f2328; background: #f6f7f9; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .note { background: #fff8e1; border: 1px solid #f0d58a; border-radius: 6px; padding: 10px 14px; margin: 0 0 20px; font-size: 14px; }
+  .meta { color: #57606a; font-size: 14px; margin: 0 0 20px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+  .tile { flex: 1 1 140px; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 14px 16px; }
+  .tile .label { font-size: 13px; color: #57606a; }
+  .tile .value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+  .tile .sub { font-size: 13px; color: #57606a; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; }
+  caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid #eaeef2; text-align: left; }
+  th { background: #f6f8fa; font-size: 13px; color: #57606a; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tfoot td { font-weight: 700; border-bottom: none; }
+  .foot { color: #57606a; font-size: 13px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="note">점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다.</p>
+  <h1>퇴사 위험 요약</h1>
+  <p class="meta">기준일 2026-04-30 · 공유용 (인원 숫자만 · 직원 개인 정보 없음)</p>
+
+  <section class="tiles" aria-label="요약 숫자">
+    <div class="tile"><div class="label">전체 인원</div><div class="value">6명</div></div>
+    <div class="tile"><div class="label">상 등급 인원</div><div class="value">2명</div></div>
+    <div class="tile"><div class="label">고위험 비율 (상 / 전체)</div><div class="value">33.3%</div><div class="sub">상 2명 / 전체 6명</div></div>
+  </section>
+
+  <table>
+    <caption>등급별 인원</caption>
+    <thead>
+      <tr><th>등급</th><th class="num">인원</th><th class="num">전체 대비</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>상</td><td class="num">2명</td><td class="num">33.3%</td></tr>
+      <tr><td>중</td><td class="num">1명</td><td class="num">16.7%</td></tr>
+      <tr><td>하</td><td class="num">1명</td><td class="num">16.7%</td></tr>
+      <tr><td>미분류</td><td class="num">2명</td><td class="num">33.3%</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td>전체</td><td class="num">6명</td><td class="num">100.0%</td></tr>
+    </tfoot>
+  </table>
+
+  <p class="foot">등급은 결과 엑셀의 값을 그대로 셌다. 등급이 비어 있는 행은 미분류로 셌고, 고위험 비율의 분모(전체)에 미분류가 포함된다.</p>
+</main>
+</body>
+</html>
