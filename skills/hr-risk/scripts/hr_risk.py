@@ -53,6 +53,24 @@ SIGNALS = [
     ("training", "교육 수료", 1.1, "low", "건", [("hr_training_enrollments", "completed_at")]),
 ]
 SIG = {s[0]: s for s in SIGNALS}
+# 결과 「신호」 시트에 적는 나쁜 쪽 · 재는 법 (PLAN.md 3번 표)
+SIGNAL_DOC = {
+    "rating": ("낮을수록", "기준일 전에 확정된 마지막 평가 (S 5 · A 4 · B 3 · C 2 · D 1)"),
+    "raise_pct": ("낮을수록", "마지막 정기 인상의 인상률"),
+    "months_since_raise": ("길수록", "마지막 인상(없으면 입사)부터 개월 수"),
+    "promo_hold": ("보류되면", "승진 심사에서 보류된 적이 있으면 해당"),
+    "months_since_promo": ("길수록", "마지막 승진 발령(없으면 입사)부터 개월 수"),
+    "contract_days": ("가까울수록", "계약직만. 계약 종료까지 남은 일수"),
+    "overtime": ("많을수록", "최근 3개월 월평균 연장근로"),
+    "late_absent": ("많을수록", "최근 3개월 지각 + 결근 (병가 제외)"),
+    "survey": ("낮을수록", "마지막 설문의 5점 문항 평균. 미응답은 판정 안 함"),
+    "oncall": ("많을수록", "최근 3개월 당직 횟수"),
+    "leave": ("많을수록", "최근 3개월 승인된 연차 일수"),
+    "training": ("적을수록", "최근 12개월 수료 건수"),
+}
+GROUP = {1.5: "1군", 1.3: "2군", 1.1: "3군"}
+# 신호 표의 시트 말고도 설문 신호가 같이 읽는 시트
+EXTRA_SHEETS = {"survey": ["hr_surveys", "hr_survey_questions", "hr_survey_responses"]}
 
 # 기준일 뒤 기록을 지울 때 보는 날짜 열
 DATE_COLUMNS = {
@@ -160,6 +178,16 @@ def base_date_of(sheets):
     if as_of != {found}:
         raise Stop(f"「개요」의 기준일({found})과 직원 시트의 as_of({sorted(str(x) for x in as_of)})가 다릅니다. 어느 쪽이 맞는지 확인이 필요합니다.")
     return found
+
+
+def missing_sheets(sheets):
+    """신호용 시트 중 파일에 없는 것 → {시트: [그 시트를 쓰는 신호]}. 지어내지 않고 알린다."""
+    need = defaultdict(list)
+    for key, name, _, _, _, cols in SIGNALS:
+        for sh in [s for s, _ in cols] + EXTRA_SHEETS.get(key, []):
+            if name not in need[sh]:
+                need[sh].append(name)
+    return {sh: names for sh, names in need.items() if sh not in sheets}
 
 
 def drop_after_base(sheets, AS):
@@ -380,9 +408,22 @@ def assign_grades(scores: dict):
     return grade, rank, k1, k2
 
 
+def two_numbers(v, m, unit):
+    """본인 값과 평균. 소수 첫째 자리로 쓰되, 둘이 같게 보이면 자리를 늘린다
+    (본인 3.38 · 평균 3.42가 둘 다 「3.4」로 보여 「낮습니다」와 어긋나지 않게)."""
+    count = unit in ("회", "일", "건")
+    for d in (1, 2, 3):
+        mean = f"{m:.{d}f}"
+        mine = fmt(v) if count and float(v).is_integer() else f"{v:.{d}f}"
+        if float(mine) != float(mean):
+            break
+    return f"{mine}{unit}", f"{mean}{unit}"
+
+
 def sentence(key, v, m):
     """근거 문장: 사실만 쓴다 (결정 12)."""
     name, unit = SIG[key][1], SIG[key][4]
+    mine, mean = two_numbers(v, m, unit)
     if key == "promo_hold":
         return "승진 심사에서 보류된 기록이 있습니다"
     if key == "rating":
@@ -397,13 +438,14 @@ def sentence(key, v, m):
               "training": "최근 12개월 교육 수료가", "survey": "최근 설문 점수가",
               "raise_pct": "마지막 연봉 인상률이", "months_since_raise": "마지막 인상 후 기간이",
               "months_since_promo": "마지막 승진(없으면 입사) 후 기간이"}[key]
-    return f"{prefix} 회사 평균보다 {word} (본인 {fmt(v, unit)} · 평균 {fmt(round(m, 1), unit)})"
+    return f"{prefix} 회사 평균보다 {word} (본인 {mine} · 평균 {mean})"
 
 
 # ── 메인 ────────────────────────────────────────────────────────────────
 def run(input_path, out_dir):
     sheets = read_sheets(input_path)
     AS = base_date_of(sheets)
+    missing = missing_sheets(sheets)
     removed = drop_after_base(sheets, AS)
     label_rows = sheets.pop("퇴사라벨", None)      # 정답표: 점수 계산이 끝날 때까지 쓰지 않는다
 
@@ -534,6 +576,7 @@ def run(input_path, out_dir):
         ["인원", f"전체 {total}명 = 상 {c['상']} + 중 {c['중']} + 하 {c['하']} + 미분류 {len(unclassified)}"],
         ["상 비율", f"상 {c['상']}명 / 전체 {total}명 ({c['상'] / total * 100:.1f}%) · 점수 받은 사람 {N}명"],
         ["지운 기록 (기준일 뒤)", ", ".join(f"{k} {v}건" for k, v in removed.items() if v)],
+        *([["빠진 시트", "; ".join(f"{sh} (쓰는 신호: {', '.join(n)})" for sh, n in missing.items())]] if missing else []),
         ["요약 1", line1],
         ["요약 2", line2],
         ["요약 3", line3],
@@ -561,10 +604,24 @@ def run(input_path, out_dir):
         ws.append(row)
     ws.column_dimensions["A"].width = 34
     ws.column_dimensions["B"].width = 110
+
+    # 신호 12개와 무게 (대시보드 상세에 그대로 보여 준다)
+    signal_rows = []
+    for key, name, w, _, unit, _ in SIGNALS:
+        judged = pos_by_sig.get(key, {})
+        if key not in mean_by_sig:
+            avg = "판정한 사람 없음"
+        elif key == "promo_hold":
+            avg = f"보류 {sum(1 for e in judged if val[e][key])}명"
+        else:
+            avg = f"{mean_by_sig[key]:.1f}{unit}"
+        signal_rows.append([name, f"{GROUP[w]} · {w}", SIGNAL_DOC[key][0], SIGNAL_DOC[key][1], f"{len(judged)}명", avg])
+
     sheet_specs = [
         ("직원별", ["가명 번호", "본부", "팀", "고용형태", "점수(100점)", "순위", "상위 %", "등급", "미분류 사유",
                   "넘은 신호 수", "판정한 신호 수", "근거 1", "근거 2", "근거 3", "계약 종료"], emp_rows),
         ("조직별", ["본부", "팀", "인원", "상", "중", "하", "미분류", "상 비율(%)", "팀장이 상 등급"], org_rows),
+        ("신호", ["신호", "묶음 · 무게", "나쁜 쪽", "재는 법", "판정한 사람", "회사 평균"], signal_rows),
         ("채점", ["항목", "값", "비고"], grading_rows),
     ]
     for title, header, rows in sheet_specs:
@@ -601,19 +658,22 @@ def run(input_path, out_dir):
         "top_ratio": f"{c['상'] / total * 100:.1f}%",
         "summary": [line1, line2, line3],
         "removed_after_base_date": removed,
+        "missing_sheets": missing,
+        "unclassified_reasons": {r: list(unclassified.values()).count(r) for r in sorted(set(unclassified.values()))},
         "checks": checks,
         "warnings": warnings,
     }
 
 
-# ── 완료 조건 검사 (PLAN.md 완료 조건 1~9) ───────────────────────────────
+# ── 완료 조건 검사 (PLAN.md 완료 조건 1~7 + 경고) ────────────────────────
+# 기준일·직원 시트 문제(멈춤 조건)는 여기 오기 전에 Stop으로 멈추므로 검수 숫자에 세지 않는다.
 def verify(path, emps, total, N, k1, scored, grade, used_after):
     wb = load_workbook(path, read_only=True)
     names = wb.sheetnames
     checks = []
     add = lambda no, ok, msg: checks.append({"no": no, "ok": bool(ok), "check": msg})
 
-    add(1, names == ["요약", "직원별", "조직별", "채점"], f"시트 4개: {names}")
+    add(1, names == ["요약", "직원별", "조직별", "신호", "채점"], f"시트 5개: {names}")
 
     rows = list(wb["직원별"].iter_rows(values_only=True))[1:] if "직원별" in names else []
     g = [r[7] for r in rows]
@@ -650,7 +710,6 @@ def verify(path, emps, total, N, k1, scored, grade, used_after):
     add(6, used_after == 0, f"기준일 뒤 기록 사용 {used_after}건")
     first = wb["요약"]["A1"].value if "요약" in names else None
     add(7, first == FIXED_FIRST_LINE, f"요약 첫 줄: {first}")
-    add(8, True, "기준일·직원 시트 확인 통과 (문제가 있었으면 여기 오기 전에 멈춤)")
 
     warnings = []
     for ws in wb.worksheets:
@@ -681,6 +740,8 @@ def main():
         print(f"[{'PASS' if c['ok'] else 'FAIL'}] {c['no']}. {c['check']}")
     for w in out.get("warnings", []):
         print(f"[경고] {w}")
+    for sh, names in out.get("missing_sheets", {}).items():
+        print(f"[알림] 시트 없음: {sh} (이 시트를 쓰는 신호: {', '.join(names)})")
     print(json.dumps(out, ensure_ascii=False))
     sys.exit(code)
 

@@ -8,8 +8,8 @@
 
 | 스킬 | 언제 쓰나 | 결과 |
 | --- | --- | --- |
-| `/hr-risk` | 인사 데이터 엑셀로 이번 달 퇴사 위험 순서를 뽑을 때 | `퇴직위험_결과_YYYYMM.xlsx`(요약 · 직원별 · 조직별 · 채점), `가명표_YYYYMM.xlsx`, 대화창 요약 3줄 |
-| `/make-dashboard` | 그 결과 엑셀을 화면으로 볼 때 | `dashboard.html`(HR 내부용), `dashboard_share.html`(팀별 요약만, 공유용) |
+| `/hr-risk` | 인사 데이터 엑셀로 이번 달 퇴사 위험 순서를 뽑을 때 | `퇴직위험_결과_YYYYMM.xlsx`(요약 · 직원별 · 조직별 · 신호 · 채점), `가명표_YYYYMM.xlsx`, 대화창 요약 3줄 |
+| `/make-dashboard` | 그 결과 엑셀을 화면으로 볼 때 | `dashboard_YYYYMM.html`(HR 내부용), `dashboard_share_YYYYMM.html`(팀별 요약만, 공유용) |
 
 ## 설치
 
@@ -43,7 +43,7 @@ hr-plugin/
 │   ├── hr-risk/           SKILL.md · scripts/hr_risk.py · references/rules.md
 │   └── make-dashboard/    SKILL.md · DASHBOARD_PLAN.md · scripts/make_dashboard.py · assets/
 ├── PLAN.md                hr-risk 기준 문서 (판단 기준과 출처)
-└── 고도화기록/             AI가 처음 쓴 초안 (무엇을 왜 고쳤는지 비교용)
+└── 고도화기록/             AI가 처음 쓴 초안과 버전별 기록 (무엇을 왜 고쳤는지 비교용)
 ```
 
 데이터 엑셀과 실행 결과는 저장소에 올리지 않습니다(`.gitignore`). 함께 테스트한 데이터는 수업용 가상 합성 데이터입니다.

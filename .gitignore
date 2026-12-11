@@ -7,6 +7,8 @@
 # 실행 결과 (가상 실명이 들어감)
 dashboard.html
 dashboard_share.html
+dashboard_[0-9]*.html
+dashboard_share_[0-9]*.html
 
 .DS_Store
 
