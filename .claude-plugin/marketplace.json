@@ -1,0 +1,14 @@
+{
+  "name": "hr-team",
+  "owner": {
+    "name": "DoyoSaee"
+  },
+  "plugins": [
+    {
+      "name": "hr-plugin",
+      "source": "./",
+      "description": "HR 퇴사 위험 순서(/hr-risk)와 대시보드(/make-dashboard) 플러그인",
+      "version": "0.1.0"
+    }
+  ]
+}

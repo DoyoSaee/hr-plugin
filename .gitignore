@@ -1,0 +1,18 @@
+# 데이터·결과 엑셀은 올리지 않는다 (합성 데이터여도 습관)
+*.xlsx
+*.xls
+*.csv
+~$*
+
+# 실행 결과 (가상 실명이 들어감)
+dashboard.html
+dashboard_share.html
+
+.DS_Store
+
+# 실행 결과 폴더 · skill-creator 작업 폴더
+output/
+*-workspace/
+
+# 화면 캡처는 로컬 기록용 (공개 여부는 나중에 정함)
+고도화기록/화면/
