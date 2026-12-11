@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>퇴사 위험 등급 요약 (공유용)</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #222; background: #fafafa; margin: 0; padding: 32px; }
+  main { max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 28px 32px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .meta { color: #666; font-size: 14px; margin-bottom: 24px; }
+  .stats { display: flex; gap: 16px; margin-bottom: 28px; }
+  .stat { flex: 1; border: 1px solid #e2e2e2; border-radius: 6px; padding: 14px 16px; }
+  .stat .label { font-size: 13px; color: #666; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .stat .sub { font-size: 13px; color: #666; margin-top: 2px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid #e6e6e6; padding: 9px 10px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: #f3f3f3; font-weight: 600; }
+  tfoot td { font-weight: 700; background: #fafafa; }
+  .note { font-size: 12px; color: #777; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>퇴사 위험 등급 요약</h1>
+  <div class="meta">기준일 2026-04-30 · 시험용 가상 데이터 6명</div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="label">전체 인원</div>
+      <div class="value">6명</div>
+    </div>
+    <div class="stat">
+      <div class="label">고위험 비율 (상 / 전체)</div>
+      <div class="value">33.3%</div>
+      <div class="sub">상 2명 / 전체 6명</div>
+    </div>
+  </div>
+
+  <h2>등급별 인원</h2>
+  <table>
+    <thead>
+      <tr><th>등급</th><th>인원</th><th>비율</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>상</td><td>2명</td><td>33.3%</td></tr>
+      <tr><td>중</td><td>1명</td><td>16.7%</td></tr>
+      <tr><td>하</td><td>1명</td><td>16.7%</td></tr>
+      <tr><td>미분류</td><td>2명</td><td>33.3%</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td>전체</td><td>6명</td><td>100.0%</td></tr>
+    </tfoot>
+  </table>
+
+  <p class="note">고위험 비율은 상 등급 인원을 미분류를 포함한 전체 인원으로 나눈 값입니다. 등급은 결과 파일의 값을 그대로 옮긴 것입니다.</p>
+</main>
+</body>
+</html>

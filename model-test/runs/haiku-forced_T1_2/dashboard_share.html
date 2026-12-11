@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>퇴사 위험 요약 (공유용)</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; margin: 40px auto; max-width: 720px; color: #222; line-height: 1.6; padding: 0 16px; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .meta { color: #666; font-size: 14px; margin-bottom: 24px; }
+  .note { background: #f6f6f6; border-left: 4px solid #999; padding: 10px 14px; font-size: 14px; margin-bottom: 24px; }
+  .stats { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 150px; border: 1px solid #ddd; border-radius: 8px; padding: 14px 16px; }
+  .stat .label { font-size: 13px; color: #666; }
+  .stat .value { font-size: 26px; font-weight: 700; }
+  h2 { font-size: 17px; margin: 24px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border-bottom: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+  th { background: #fafafa; font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .foot { margin-top: 28px; font-size: 13px; color: #777; }
+</style>
+</head>
+<body>
+
+<h1>퇴사 위험 요약</h1>
+<div class="meta">기준일 2026-04-30</div>
+
+<div class="note">
+  점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다.<br>
+  이 자료는 시험용 가상 데이터(4명)이며 실제 직원 데이터가 아니다.
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="label">전체 인원</div>
+    <div class="value">4명</div>
+  </div>
+  <div class="stat">
+    <div class="label">고위험 비율 (상 / 전체)</div>
+    <div class="value">50%</div>
+    <div class="label">상 2명 / 전체 4명</div>
+  </div>
+</div>
+
+<h2>등급별 인원</h2>
+<table>
+  <thead>
+    <tr><th>등급</th><th class="num">인원</th><th class="num">비율</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>상</td><td class="num">2명</td><td class="num">50%</td></tr>
+    <tr><td>중</td><td class="num">1명</td><td class="num">25%</td></tr>
+    <tr><td>하</td><td class="num">1명</td><td class="num">25%</td></tr>
+    <tr><td>미분류</td><td class="num">0명</td><td class="num">0%</td></tr>
+    <tr><td><strong>전체</strong></td><td class="num"><strong>4명</strong></td><td class="num"><strong>100%</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="foot">
+  등급과 점수는 결과 엑셀 값을 그대로 옮겼다. 고위험 비율 = 상 인원 ÷ 전체 인원(미분류 포함).
+</div>
+
+</body>
+</html>

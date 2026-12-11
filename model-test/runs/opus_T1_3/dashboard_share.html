@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴사 위험 요약 (공유용)</title>
+<style>
+body{margin:0;background:#f6f7f9;color:#1d2330;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px}
+h1{font-size:20px;margin:0 0 4px} .sub{color:#5d6675;font-size:13px}
+.card{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:16px 18px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px} .tile{border:1px solid #e3e6eb;border-radius:8px;padding:10px 12px}
+.tile .k{font-size:12px;color:#5d6675} .tile .v{font-size:22px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px} th{font-size:12px;color:#5d6675;text-align:left;padding:7px 8px;border-bottom:1px solid #e3e6eb}
+td{padding:7px 8px;border-bottom:1px solid #e3e6eb} td.n{text-align:right;font-variant-numeric:tabular-nums}
+.stack{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#f0f2f5;min-width:140px} .stack i{display:block;height:100%}
+.note{color:#5d6675;font-size:12.5px;margin-top:10px} .tbl{overflow-x:auto}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(3,1fr)} main{padding:16px}}
+</style></head><body><main>
+<h1>퇴사 위험 요약 (공유용)</h1>
+<div class="sub">기준일 2026-04-30 · 팀별 요약 숫자만 담았습니다. 직원 개인 정보는 없습니다.</div>
+<div class="card">
+<div class="tiles">
+<div class="tile"><div class="k">전체</div><div class="v" id="n-total">4</div></div>
+<div class="tile"><div class="k">상 등급</div><div class="v" id="n-top">2</div></div>
+<div class="tile"><div class="k">중 등급</div><div class="v" id="n-mid">1</div></div>
+<div class="tile"><div class="k">하 등급</div><div class="v" id="n-low">1</div></div>
+<div class="tile"><div class="k">미분류</div><div class="v" id="n-unc">0</div></div>
+</div>
+<p>상 2명 / 전체 4명 (<b id="n-ratio">50.0%</b>) · 점수 받은 사람 4명</p>
+<p class="note">점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다. 등급은 인원 비율(상 10% · 중 20% · 하 70%)로 나눴습니다. 미분류(휴직 등)도 전체 인원에 넣었습니다.</p>
+</div>
+<div class="card"><div class="tbl"><table>
+<thead><tr><th>본부</th><th>팀</th><th>인원</th><th>구성 (상 · 중 · 하 · 미분류)</th><th>상</th><th>중</th><th>하</th><th>미분류</th><th>상 비율</th></tr></thead>
+<tbody><tr><td>가상본부</td><td>가상팀</td><td class=n>4</td><td><div class=stack><i style="width:50.0%;background:#c2410c"></i><i style="width:25.0%;background:#b7791f"></i><i style="width:25.0%;background:#c5cedb"></i></div></td><td class=n>2</td><td class=n>1</td><td class=n>1</td><td class=n>0</td><td class=n>50.0%</td></tr></tbody></table></div></div>
+</main></body></html>

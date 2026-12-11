@@ -25,3 +25,13 @@ ab-test/logs/
 
 # A/B 블라인드 투표 기록은 올린다 (핸드북 9-4 파일 이름)
 !ab-test/dashboard-ab-votes.csv
+
+# 10부 모델별 시험: 대화 기록 · 진행 기록은 이 맥에만 둔다 (실행 환경 정보)
+model-test/runs/*/log.jsonl
+model-test/runs/*/err.txt
+model-test/progress*.txt
+# 10부 시험 결과 화면(가상 T1~T3)은 올린다
+!model-test/runs/*/dashboard_share.html
+# 강제판 T3 2회차는 시험 입력이 아닌 수업 데이터로 만든 화면이라 올리지 않는다
+model-test/runs/haiku-forced_T3_2/dashboard_share.html
+__pycache__/

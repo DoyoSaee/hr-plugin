@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>퇴사 위험 공유 요약</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; margin: 0; padding: 32px; background: #f6f7f9; color: #1f2328; }
+  .wrap { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #d8dde3; border-radius: 10px; padding: 28px 32px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .basis { color: #57606a; font-size: 14px; margin: 0 0 16px; }
+  .notice { background: #fff8e1; border: 1px solid #f0d77a; border-radius: 6px; padding: 10px 14px; font-size: 14px; margin: 0 0 22px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 26px; }
+  .tile { border: 1px solid #d8dde3; border-radius: 8px; padding: 14px 16px; }
+  .tile .label { font-size: 13px; color: #57606a; }
+  .tile .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .tile .sub { font-size: 13px; color: #57606a; margin-top: 2px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid #e5e8ec; padding: 9px 12px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f0f2f5; font-weight: 600; }
+  tr.total td { font-weight: 700; border-top: 2px solid #c9ced6; }
+  .foot { color: #57606a; font-size: 13px; margin-top: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>퇴사 위험 공유 요약</h1>
+  <p class="basis">기준일 2026-04-30 · 팀별 개인 정보를 뺀 숫자 요약입니다</p>
+  <div class="notice">점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다.</div>
+
+  <div class="tiles">
+    <div class="tile">
+      <div class="label">전체 인원</div>
+      <div class="value">3명</div>
+      <div class="sub">미분류 포함</div>
+    </div>
+    <div class="tile">
+      <div class="label">고위험(상)</div>
+      <div class="value">0명</div>
+      <div class="sub">상 비율 0% (0 / 3)</div>
+    </div>
+    <div class="tile">
+      <div class="label">등급 미부여</div>
+      <div class="value">3명</div>
+      <div class="sub">미분류</div>
+    </div>
+  </div>
+
+  <h2>등급별 인원</h2>
+  <table>
+    <thead>
+      <tr><th>등급</th><th>인원</th><th>비율</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>상 (고위험)</td><td>0명</td><td>0%</td></tr>
+      <tr><td>중</td><td>0명</td><td>0%</td></tr>
+      <tr><td>하</td><td>0명</td><td>0%</td></tr>
+      <tr><td>미분류</td><td>3명</td><td>100%</td></tr>
+      <tr class="total"><td>전체</td><td>3명</td><td>100%</td></tr>
+    </tbody>
+  </table>
+
+  <p class="foot">
+    고위험 비율은 상 인원을 전체 인원(미분류 포함)으로 나눈 값입니다. 0 / 3 = 0%.<br>
+    미분류 3명은 결과 엑셀에서 등급이 비어 있는 인원입니다.
+  </p>
+</div>
+</body>
+</html>
