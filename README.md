@@ -1,0 +1,49 @@
+# hr-plugin
+
+매달 인사 데이터 엑셀을 넣으면 **퇴사 위험 순서(상/중/하)** 와 **대시보드**를 만드는 Claude Code 플러그인입니다.
+
+> 점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아닙니다. 「꼭 붙잡을 사람」은 HR이 정합니다.
+
+## 스킬 두 개
+
+| 스킬 | 언제 쓰나 | 결과 |
+| --- | --- | --- |
+| `/hr-risk` | 인사 데이터 엑셀로 이번 달 퇴사 위험 순서를 뽑을 때 | `퇴직위험_결과_YYYYMM.xlsx`(요약 · 직원별 · 조직별 · 채점), `가명표_YYYYMM.xlsx`, 대화창 요약 3줄 |
+| `/make-dashboard` | 그 결과 엑셀을 화면으로 볼 때 | `dashboard.html`(HR 내부용), `dashboard_share.html`(팀별 요약만, 공유용) |
+
+## 설치
+
+```
+/plugin marketplace add DoyoSaee/hr-plugin
+/plugin install hr-plugin@hr-team
+```
+
+계산 스크립트는 [uv](https://docs.astral.sh/uv/)로 실행합니다(`openpyxl`을 알아서 받습니다). uv가 없으면 `python3 -m pip install openpyxl` 후 `python3`로 실행합니다.
+
+## 쓰는 법
+
+```
+/hr-risk 인사데이터_2026-04.xlsx 로 이번 달 위험 순서 뽑아 줘
+/make-dashboard 퇴직위험_결과_202604.xlsx 로 대시보드 만들어 줘. 원본은 인사데이터_2026-04.xlsx 야
+```
+
+## 지키는 것
+
+- 기준일 뒤 기록(퇴사일, 이후 평가 등)은 쓰지 않습니다. 정답표는 점수를 다 낸 뒤 채점에만 씁니다
+- 이름 · 사번 · 성별 · 나이 · 병가 · 설문 미응답은 점수에 넣지 않고, 결과에는 가명 번호만 씁니다
+- 결과 문장은 사실만 씁니다(「연차 사용이 회사 평균보다 많습니다」). 「곧 그만둘 사람」 「면담하세요」는 쓰지 않습니다
+- 검수(출고 전 검사)에 하나라도 실패하면 결과 파일을 만들지 않습니다
+
+## 폴더
+
+```
+hr-plugin/
+├── .claude-plugin/        plugin.json · marketplace.json (hr-team)
+├── skills/
+│   ├── hr-risk/           SKILL.md · scripts/hr_risk.py · references/rules.md
+│   └── make-dashboard/    SKILL.md · DASHBOARD_PLAN.md · scripts/make_dashboard.py · assets/
+├── PLAN.md                hr-risk 기준 문서 (판단 기준과 출처)
+└── 고도화기록/             AI가 처음 쓴 초안 (무엇을 왜 고쳤는지 비교용)
+```
+
+데이터 엑셀과 실행 결과는 저장소에 올리지 않습니다(`.gitignore`). 함께 테스트한 데이터는 수업용 가상 합성 데이터입니다.

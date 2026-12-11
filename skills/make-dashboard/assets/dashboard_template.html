@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴사 위험 대시보드</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1d2330; --muted:#5d6675; --line:#e3e6eb; --soft:#f0f2f5;
+  --hi:#c2410c; --hi-bg:#fdeee6; --mid:#b7791f; --mid-bg:#fbf3e2; --lo:#5b6b80; --lo-bg:#eef1f5; --na:#9aa1ab; --na-bg:#f1f2f4;
+  --accent:#2f5d9a; --heat:194,65,12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+header{padding:20px 24px 8px;max-width:1280px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px}
+.note{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:6px;background:var(--soft);font-size:12.5px;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:rgba(246,247,249,.96);backdrop-filter:blur(4px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bar label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+select,input[type=search],input[type=text],input[type=date]{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.chips{display:flex;gap:4px}
+.chip{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:active,.chip:active{transform:translateY(1px);filter:brightness(.95)}
+.count{margin-left:auto;font-size:13px;color:var(--muted)}
+.count b{color:var(--ink)}
+main{max-width:1280px;margin:0 auto;padding:16px 24px 48px;display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+h2{font-size:15px;margin:0 0 2px}
+.h2sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile.hi .v{color:var(--hi)} .tile.mid .v{color:var(--mid)} .tile.lo .v{color:var(--lo)} .tile.na .v{color:var(--na)}
+.ratio{margin:10px 0 0;font-size:13px}
+.lines{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.lines li{padding:8px 10px;background:var(--soft);border-radius:6px}
+.lines li span{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff;position:sticky;top:0}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.g{display:inline-block;min-width:44px;text-align:center;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.g.상{background:var(--hi-bg);color:var(--hi)} .g.중{background:var(--mid-bg);color:var(--mid)} .g.하{background:var(--lo-bg);color:var(--lo)} .g.na{background:var(--na-bg);color:var(--na)}
+.why{margin:0;padding-left:16px;color:var(--ink);font-size:12.5px;min-width:320px} .why li{margin:1px 0}
+.nowrap{white-space:nowrap}
+.memo{display:grid;grid-template-columns:76px 98px 122px;gap:4px}
+.memo input,.memo select{width:100%;font-size:12px;padding:3px 6px}
+.stack{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--soft);min-width:140px}
+.stack i{display:block;height:100%}
+.flag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11.5px;background:var(--hi-bg);color:var(--hi)}
+.muted{color:var(--muted)}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);background:var(--soft)}
+.heat td.cell{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr}.count{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>퇴사 위험 대시보드</h1>
+  <div class="sub" id="meta"></div>
+  <div class="note">점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다. 「꼭 붙잡을 사람」은 HR이 정한다.</div>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <label>본부 <select id="f-div"></select></label>
+  <label>팀 <select id="f-team"></select></label>
+  <label>검색 <input id="f-q" type="search" placeholder="가명 번호 (예: P-012)" size="16"></label>
+  <div class="chips" role="group" aria-label="등급 필터" id="f-grade"></div>
+  <label>확인 상태 <select id="f-status"></select></label>
+  <button id="f-reset" type="button">필터 지우기</button>
+  <div class="count" id="count"></div>
+</div></div>
+
+<main>
+  <section aria-labelledby="h1s">
+    <h2 id="h1s">1. 요약</h2>
+    <p class="h2sub">필터를 바꾸면 선택한 사람 기준으로 다시 셉니다. 점수와 등급은 다시 계산하지 않습니다.</p>
+    <div class="tiles" id="tiles"></div>
+    <p class="ratio" id="ratio"></p>
+    <ul class="lines" id="lines"></ul>
+  </section>
+
+  <section aria-labelledby="h2s">
+    <h2 id="h2s">2. 직원 목록</h2>
+    <p class="h2sub">순위 순서. 근거는 회사 평균과 비교한 사실만 적습니다. 메모는 이 브라우저에만 저장됩니다.</p>
+    <div style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap">
+      <button id="m-export" type="button">메모 내보내기 (JSON)</button>
+      <button id="m-import" type="button">메모 불러오기</button>
+      <input id="m-file" type="file" accept="application/json,.json" hidden>
+      <span class="muted" id="m-msg" style="font-size:12.5px;align-self:center;min-height:1em"></span>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>순위</th><th>가명 번호</th><th>팀</th><th>등급</th><th>점수</th><th>상위 %</th><th>넘은 신호</th><th>근거</th><th>계약 종료</th><th>HR 메모 (담당자 · 확인 상태 · 다음 확인일)</th></tr></thead>
+      <tbody id="emp"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h3s">
+    <h2 id="h3s">3. 팀 현황</h2>
+    <p class="h2sub">선택한 사람 기준 팀별 구성. 「팀장 상 등급」은 내부용에만 표시합니다.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>본부</th><th>팀</th><th>인원</th><th>구성 (상 · 중 · 하 · 미분류)</th><th>상</th><th>중</th><th>하</th><th>미분류</th><th>상 비율</th><th></th></tr></thead>
+      <tbody id="teams"></tbody>
+    </table></div>
+    <h2 style="margin-top:18px;font-size:14px">팀별 지표 색 지도</h2>
+    <p class="h2sub">원본 인사 데이터의 팀 평균. 칸마다 나쁜 쪽일수록 진하게 칠합니다. 본부·팀 필터만 적용됩니다.</p>
+    <div id="heat"></div>
+  </section>
+
+  <section aria-labelledby="h4s">
+    <h2 id="h4s">4. 월별 추이</h2>
+    <p class="h2sub">팀별 월평균 야근(시간). 굵은 선은 회사 평균입니다. 본부·팀을 고르면 그 팀을, 아니면 상 비율이 높은 팀 3곳을 진하게 그립니다.</p>
+    <div id="trend"></div>
+  </section>
+
+  <section aria-labelledby="h5s">
+    <details>
+      <summary id="h5s">5. 상세 — 채점, 반례, 한계</summary>
+      <div class="two">
+        <div><div class="tbl"><table><tbody id="grading"></tbody></table></div></div>
+        <div><ul class="lines" id="notes"></ul></div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const $ = id => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const n = document.createElement(tag); if (props) Object.assign(n, props); for (const k of kids) if (k != null) n.append(k); return n; };
+  const GRADES = ['상','중','하','미분류'];
+  const STATUSES = ['미확인','지켜보는 중','확인함'];
+  const MEMO_KEY = 'hr-memo-' + D.meta.base_date;
+  let memo = {};
+  try { memo = JSON.parse(localStorage.getItem(MEMO_KEY) || '{}') || {}; } catch (e) { memo = {}; }
+  const saveMemo = () => { try { localStorage.setItem(MEMO_KEY, JSON.stringify(memo)); } catch (e) {} };
+  const gradeOf = e => e.grade || '미분류';
+  const statusOf = e => (memo[e.id] && memo[e.id].status) || '미확인';
+
+  $('meta').textContent = `기준일 ${D.meta.base_date} · 결과 파일 ${D.meta.result_file}` + (D.meta.source_file ? ` · 원본 ${D.meta.source_file}` : ' · 원본 없음');
+
+  // ── 필터 ───────────────────────────────────────────────
+  const state = { div: '', team: '', q: '', grades: new Set(), status: '' };
+  const divs = [...new Set(D.employees.map(e => e.div))].sort();
+  $('f-div').append(el('option', {value: '', textContent: '전체'}), ...divs.map(d => el('option', {value: d, textContent: d})));
+  const fillTeams = () => {
+    const teams = [...new Set(D.employees.filter(e => !state.div || e.div === state.div).map(e => e.team))].sort();
+    $('f-team').replaceChildren(el('option', {value: '', textContent: '전체'}), ...teams.map(t => el('option', {value: t, textContent: t})));
+    $('f-team').value = teams.includes(state.team) ? state.team : '';
+    if (!teams.includes(state.team)) state.team = '';
+  };
+  fillTeams();
+  for (const g of GRADES) {
+    const b = el('button', {type: 'button', className: 'chip', textContent: g});
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { state.grades.has(g) ? state.grades.delete(g) : state.grades.add(g); b.setAttribute('aria-pressed', String(state.grades.has(g))); render(); };
+    $('f-grade').append(b);
+  }
+  $('f-status').append(el('option', {value: '', textContent: '전체'}), ...STATUSES.map(s => el('option', {value: s, textContent: s})));
+  $('f-div').onchange = e => { state.div = e.target.value; fillTeams(); render(); };
+  $('f-team').onchange = e => { state.team = e.target.value; render(); };
+  $('f-q').oninput = e => { state.q = e.target.value.trim().toUpperCase(); render(); };
+  $('f-status').onchange = e => { state.status = e.target.value; render(); };
+  $('f-reset').onclick = () => {
+    Object.assign(state, {div: '', team: '', q: '', status: ''}); state.grades.clear();
+    $('f-div').value = ''; fillTeams(); $('f-q').value = ''; $('f-status').value = '';
+    document.querySelectorAll('#f-grade .chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    render();
+  };
+  const orgMatch = e => (!state.div || e.div === state.div) && (!state.team || e.team === state.team);
+  const pick = () => D.employees.filter(e =>
+    orgMatch(e) &&
+    (!state.q || e.id.toUpperCase().includes(state.q)) &&
+    (!state.grades.size || state.grades.has(gradeOf(e))) &&
+    (!state.status || statusOf(e) === state.status));
+
+  // ── 1. 요약 ────────────────────────────────────────────
+  function renderSummary(sel) {
+    const c = {상: 0, 중: 0, 하: 0, 미분류: 0};
+    sel.forEach(e => c[gradeOf(e)]++);
+    const tiles = [['전체', sel.length, ''], ['상', c['상'], 'hi'], ['중', c['중'], 'mid'], ['하', c['하'], 'lo'], ['미분류', c['미분류'], 'na']];
+    $('tiles').replaceChildren(...tiles.map(([k, v, cls]) => el('div', {className: 'tile ' + cls}, el('div', {className: 'k', textContent: k + (k === '전체' || k === '미분류' ? '' : ' 등급')}), el('div', {className: 'v', textContent: v + '명'}))));
+    const scored = sel.length - c['미분류'];
+    const pct = sel.length ? (c['상'] / sel.length * 100).toFixed(1) : '0.0';
+    $('ratio').textContent = `상 ${c['상']}명 / 전체 ${sel.length}명 (${pct}%) · 점수 받은 사람 ${scored}명`;
+  }
+  $('lines').replaceChildren(...D.summary.map((t, i) => el('li', null, el('span', {textContent: (i + 1) + '.'}), t)));
+
+  // ── 2. 직원 목록 ───────────────────────────────────────
+  function memoCell(e) {
+    const m = memo[e.id] || {};
+    const who = el('input', {type: 'text', value: m.owner || '', placeholder: '담당자'});
+    const st = el('select');
+    STATUSES.forEach(s => st.append(el('option', {value: s, textContent: s})));
+    st.value = m.status || '미확인';
+    const next = el('input', {type: 'date', value: m.next || ''});
+    who.setAttribute('aria-label', e.id + ' 담당자'); st.setAttribute('aria-label', e.id + ' 확인 상태'); next.setAttribute('aria-label', e.id + ' 다음 확인일');
+    const upd = () => { memo[e.id] = {owner: who.value, status: st.value, next: next.value}; saveMemo(); };
+    who.onchange = upd; next.onchange = upd;
+    st.onchange = () => { upd(); if (state.status) render(); };
+    return el('div', {className: 'memo'}, who, st, next);
+  }
+  function renderEmployees(sel) {
+    const rows = sel.map(e => {
+      const g = gradeOf(e);
+      const why = e.reasons.length ? el('ul', {className: 'why'}, ...e.reasons.map(r => el('li', {textContent: r}))) : el('span', {className: 'muted', textContent: e.unclassified || '-'});
+      return el('tr', null,
+        el('td', {className: 'num', textContent: e.rank ?? '-'}),
+        el('td', {textContent: e.id}),
+        el('td', {className: 'nowrap', textContent: e.team}),
+        el('td', null, el('span', {className: 'g ' + (g === '미분류' ? 'na' : g), textContent: g})),
+        el('td', {className: 'num', textContent: e.score ?? '-'}),
+        el('td', {className: 'num', textContent: e.top ?? '-'}),
+        el('td', {className: 'num', textContent: e.judged ? `${e.crossed} / ${e.judged}` : '-'}),
+        el('td', null, why),
+        el('td', {className: 'num', textContent: e.contract || ''}),
+        el('td', null, memoCell(e)));
+    });
+    $('emp').replaceChildren(...rows);
+  }
+
+  // ── 3. 팀 현황 ─────────────────────────────────────────
+  const COLORS = {상: 'var(--hi)', 중: 'var(--mid)', 하: '#c5cedb', 미분류: '#8f97a3'};
+  function renderTeams(sel) {
+    const by = new Map();
+    sel.forEach(e => { const k = e.div + '|' + e.team; if (!by.has(k)) by.set(k, {div: e.div, team: e.team, n: 0, 상: 0, 중: 0, 하: 0, 미분류: 0}); const t = by.get(k); t.n++; t[gradeOf(e)]++; });
+    const lead = new Map(D.teams.map(t => [t.div + '|' + t.team, t.leader_top]));
+    const list = [...by.values()].sort((a, b) => (b['상'] / b.n) - (a['상'] / a.n) || b['상'] - a['상']);
+    if (!list.length) { $('teams').replaceChildren(el('tr', null, el('td', {colSpan: 10, className: 'muted', textContent: '선택한 사람이 없습니다.'}))); return; }
+    $('teams').replaceChildren(...list.map(t => {
+      const stack = el('div', {className: 'stack'});
+      GRADES.forEach(g => { if (t[g]) { const i = el('i'); i.style.width = (t[g] / t.n * 100) + '%'; i.style.background = COLORS[g]; i.title = `${g} ${t[g]}명`; stack.append(i); } });
+      const flag = lead.get(t.div + '|' + t.team) === '있음' ? el('span', {className: 'flag', textContent: '팀장 상 등급'}) : null;
+      return el('tr', null, el('td', {textContent: t.div}), el('td', {textContent: t.team}), el('td', {className: 'num', textContent: t.n}),
+        el('td', null, stack), ...GRADES.map(g => el('td', {className: 'num', textContent: t[g]})),
+        el('td', {className: 'num', textContent: (t['상'] / t.n * 100).toFixed(1) + '%'}), el('td', null, flag));
+    }));
+  }
+  function renderHeat() {
+    if (!D.heat) { $('heat').replaceChildren(el('div', {className: 'empty', textContent: D.heat_reason})); return; }
+    const teams = D.heat.teams.filter(t => (!state.div || t.div === state.div) && (!state.team || t.team === state.team));
+    const head = el('tr', null, el('th', {textContent: '팀'}), ...D.heat.metrics.map(m => el('th', null, m.name, el('div', {className: 'muted', style: 'font-weight:400', textContent: m.bad === 'high' ? '많을수록 진하게' : '낮을수록 진하게'}))));
+    const rows = teams.map(t => el('tr', null, el('td', {textContent: t.team}), ...D.heat.metrics.map((m, j) => {
+      const v = t.values[j], b = t.badness[j];
+      const td = el('td', {className: 'cell', textContent: v == null ? '-' : v + m.unit});
+      if (b != null) { td.style.background = `rgba(var(--heat),${(0.06 + 0.5 * b).toFixed(3)})`; if (b > 0.7) td.style.color = '#fff'; }
+      return td;
+    })));
+    $('heat').replaceChildren(el('div', {className: 'tbl'}, el('table', {className: 'heat'}, el('thead', null, head), el('tbody', null, ...rows))));
+  }
+
+  // ── 4. 월별 추이 (SVG) ─────────────────────────────────
+  function renderTrend() {
+    if (!D.trend) { $('trend').replaceChildren(el('div', {className: 'empty', textContent: D.trend_reason})); return; }
+    const {months, company, teams} = D.trend;
+    const chosen = teams.filter(t => (!state.div || t.div === state.div) && (!state.team || t.team === state.team));
+    const focus = (state.div || state.team) ? chosen : [...teams].sort((a, b) => b.top_ratio - a.top_ratio).slice(0, 3);
+    const W = 900, H = 260, L = 40, R = 120, T = 12, B = 28;
+    const all = [company, ...teams.map(t => t.values)].flat().filter(v => v != null);
+    const ymax = Math.ceil(Math.max(...all) / 5) * 5 || 5;
+    const x = i => L + (W - L - R) * (months.length === 1 ? 0.5 : i / (months.length - 1));
+    const y = v => T + (H - T - B) * (1 - v / ymax);
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const svg = s('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': '팀별 월평균 야근 추이'});
+    for (let v = 0; v <= ymax; v += ymax / 5) {
+      svg.append(s('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#e3e6eb'}));
+      const tx = s('text', {x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5d6675'}); tx.textContent = Math.round(v); svg.append(tx);
+    }
+    months.forEach((m, i) => { if (i % 2 === 0 || i === months.length - 1) { const tx = s('text', {x: x(i), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#5d6675'}); tx.textContent = m.slice(2); svg.append(tx); } });
+    const path = (vals, attrs) => { const d = vals.map((v, i) => v == null ? null : `${x(i)},${y(v)}`).filter(Boolean).join(' L '); if (d) svg.append(s('path', Object.assign({d: 'M ' + d, fill: 'none'}, attrs))); };
+    const palette = ['#c2410c', '#2f5d9a', '#7c3aed', '#0f766e', '#b7791f', '#be185d'];
+    teams.forEach(t => { if (!focus.includes(t)) path(t.values, {stroke: '#cfd4db', 'stroke-width': 1}); });
+    const legend = el('div', {className: 'legend'});
+    const labels = [];
+    focus.forEach((t, k) => {
+      const c = palette[k % palette.length];
+      path(t.values, {stroke: c, 'stroke-width': 2});
+      const last = t.values.length - 1;
+      if (t.values[last] != null) labels.push({y: y(t.values[last]) + 4, text: t.team, color: c});
+      const i = el('i'); i.style.background = c; legend.append(el('span', null, i, `${t.team} (상 비율 ${t.top_ratio}%)`));
+    });
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 13) labels[i].y = labels[i - 1].y + 13;
+    labels.forEach(l => { const tx = s('text', {x: x(months.length - 1) + 6, y: l.y, 'font-size': 11, fill: l.color}); tx.textContent = l.text; svg.append(tx); });
+    path(company, {stroke: '#1d2330', 'stroke-width': 3});
+    const ci = el('i'); ci.style.background = '#1d2330'; ci.style.height = '4px';
+    legend.prepend(el('span', null, ci, '회사 평균'));
+    $('trend').replaceChildren(svg, legend);
+  }
+
+  // ── 5. 상세 ────────────────────────────────────────────
+  $('grading').replaceChildren(...D.grading.map(r => el('tr', null, ...r.map((v, i) => el(i ? 'td' : 'th', {textContent: v ?? ''})))));
+  $('notes').replaceChildren(...D.notes.map(([k, v]) => el('li', null, el('span', {textContent: k}), v)));
+
+  // ── 메모 내보내기 / 불러오기 ───────────────────────────
+  const msg = t => { $('m-msg').textContent = t; };
+  $('m-export').onclick = () => {
+    const blob = new Blob([JSON.stringify({base_date: D.meta.base_date, memo}, null, 2)], {type: 'application/json'});
+    const a = el('a', {href: URL.createObjectURL(blob), download: `HR메모_${D.meta.base_date}.json`});
+    document.body.append(a); a.click(); a.remove();
+    msg('메모를 파일로 내보냈습니다.');
+  };
+  $('m-import').onclick = () => $('m-file').click();
+  $('m-file').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const obj = JSON.parse(await f.text());
+      if (obj.base_date !== D.meta.base_date) { msg(`기준일이 다른 메모라 불러오지 않았습니다 (파일 ${obj.base_date} · 화면 ${D.meta.base_date}).`); return; }
+      memo = obj.memo || {}; saveMemo(); render(); msg('메모를 불러왔습니다.');
+    } catch (e) { msg('메모 파일을 읽지 못했습니다. 내보내기로 만든 JSON 파일인지 확인해 주세요.'); }
+    ev.target.value = '';
+  };
+
+  function render() {
+    const sel = pick();
+    $('count').replaceChildren('선택 ', el('b', {textContent: sel.length + '명'}), ` / 전체 ${D.employees.length}명`);
+    renderSummary(sel); renderEmployees(sel); renderTeams(sel); renderHeat(); renderTrend();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
