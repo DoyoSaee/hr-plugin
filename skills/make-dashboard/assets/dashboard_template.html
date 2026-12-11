@@ -27,8 +27,8 @@ button{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:6px;border:1
 button:active,.chip:active{transform:translateY(1px);filter:brightness(.95)}
 .count{margin-left:auto;font-size:13px;color:var(--muted)}
 .count b{color:var(--ink)}
-main{max-width:1280px;margin:0 auto;padding:16px 24px 48px;display:grid;gap:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+main{max-width:1280px;margin:0 auto;padding:16px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
 h2{font-size:15px;margin:0 0 2px}
 .h2sub{color:var(--muted);font-size:12.5px;margin:0 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -43,18 +43,21 @@ h2{font-size:15px;margin:0 0 2px}
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fff;position:sticky;top:0}
-td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .g{display:inline-block;min-width:44px;text-align:center;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
 .g.상{background:var(--hi-bg);color:var(--hi)} .g.중{background:var(--mid-bg);color:var(--mid)} .g.하{background:var(--lo-bg);color:var(--lo)} .g.na{background:var(--na-bg);color:var(--na)}
-.why{margin:0;padding-left:16px;color:var(--ink);font-size:12.5px;min-width:320px} .why li{margin:1px 0}
+.why{font-size:12.5px;min-width:300px;max-width:560px}
+.why ul{margin:3px 0 0;padding-left:16px} .why li{margin:1px 0}
+.more{margin-left:4px;padding:0 7px;font-size:11.5px;border-radius:999px;color:var(--muted);vertical-align:1px}
 .nowrap{white-space:nowrap}
 .memo{display:grid;grid-template-columns:76px 98px 122px;gap:4px}
 .memo input,.memo select{width:100%;font-size:12px;padding:3px 6px}
 .stack{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--soft);min-width:140px}
 .stack i{display:block;height:100%}
-.flag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11.5px;background:var(--hi-bg);color:var(--hi)}
+.flag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11.5px;background:var(--hi-bg);color:var(--hi);white-space:nowrap}
+#trend{overflow-x:auto} #trend svg{min-width:640px}
 .muted{color:var(--muted)}
 .empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);background:var(--soft)}
 .heat td.cell{text-align:right;font-variant-numeric:tabular-nums}
@@ -64,6 +67,7 @@ details summary{cursor:pointer;font-weight:600}
 details[open] summary{margin-bottom:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:860px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr}.count{margin-left:0;width:100%}}
+@media (max-width:600px){header,.bar-in{padding-left:16px;padding-right:16px}main{padding:12px 16px 40px}section{padding:14px}}
 </style>
 </head>
 <body>
@@ -94,7 +98,7 @@ details[open] summary{margin-bottom:10px}
 
   <section aria-labelledby="h2s">
     <h2 id="h2s">2. 직원 목록</h2>
-    <p class="h2sub">순위 순서. 근거는 회사 평균과 비교한 사실만 적습니다. 메모는 이 브라우저에만 저장됩니다.</p>
+    <p class="h2sub">순위 순서. 근거는 회사 평균과 비교한 사실만 적습니다(첫 문장만 보이고 「+2」를 누르면 나머지가 펼쳐집니다). 메모는 이 브라우저에만 저장됩니다.</p>
     <div style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap">
       <button id="m-export" type="button">메모 내보내기 (JSON)</button>
       <button id="m-import" type="button">메모 불러오기</button>
@@ -127,7 +131,10 @@ details[open] summary{margin-bottom:10px}
 
   <section aria-labelledby="h5s">
     <details>
-      <summary id="h5s">5. 상세 — 채점, 반례, 한계</summary>
+      <summary id="h5s">5. 상세 — 신호와 무게, 채점, 반례, 한계</summary>
+      <h2 style="font-size:14px">신호 12개와 무게</h2>
+      <p class="h2sub">사람이 정한 가설입니다. 결과를 보고 바꾸지 않습니다.</p>
+      <div id="signals" style="margin-bottom:18px"></div>
       <div class="two">
         <div><div class="tbl"><table><tbody id="grading"></tbody></table></div></div>
         <div><ul class="lines" id="notes"></ul></div>
@@ -214,10 +221,25 @@ details[open] summary{margin-bottom:10px}
     st.onchange = () => { upd(); if (state.status) render(); };
     return el('div', {className: 'memo'}, who, st, next);
   }
+  // 근거: 첫 문장만 보이고 나머지는 「+n」으로 펼친다 (줄 높이를 줄이려고)
+  function whyCell(e) {
+    if (!e.reasons.length) return el('span', {className: 'muted', textContent: e.unclassified || '-'});
+    const box = el('div', {className: 'why'}, el('span', {textContent: e.reasons[0]}));
+    const rest = e.reasons.slice(1);
+    if (rest.length) {
+      const list = el('ul', {hidden: true}, ...rest.map(r => el('li', {textContent: r})));
+      const b = el('button', {type: 'button', className: 'more', textContent: '+' + rest.length});
+      b.setAttribute('aria-expanded', 'false');
+      b.setAttribute('aria-label', `${e.id} 근거 ${rest.length}개 더 보기`);
+      b.onclick = () => { const open = list.hidden; list.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? '접기' : '+' + rest.length; };
+      box.append(b, list);
+    }
+    return box;
+  }
   function renderEmployees(sel) {
     const rows = sel.map(e => {
       const g = gradeOf(e);
-      const why = e.reasons.length ? el('ul', {className: 'why'}, ...e.reasons.map(r => el('li', {textContent: r}))) : el('span', {className: 'muted', textContent: e.unclassified || '-'});
+      const why = whyCell(e);
       return el('tr', null,
         el('td', {className: 'num', textContent: e.rank ?? '-'}),
         el('td', {textContent: e.id}),
@@ -245,7 +267,7 @@ details[open] summary{margin-bottom:10px}
       const stack = el('div', {className: 'stack'});
       GRADES.forEach(g => { if (t[g]) { const i = el('i'); i.style.width = (t[g] / t.n * 100) + '%'; i.style.background = COLORS[g]; i.title = `${g} ${t[g]}명`; stack.append(i); } });
       const flag = lead.get(t.div + '|' + t.team) === '있음' ? el('span', {className: 'flag', textContent: '팀장 상 등급'}) : null;
-      return el('tr', null, el('td', {textContent: t.div}), el('td', {textContent: t.team}), el('td', {className: 'num', textContent: t.n}),
+      return el('tr', null, el('td', {className: 'nowrap', textContent: t.div}), el('td', {className: 'nowrap', textContent: t.team}), el('td', {className: 'num', textContent: t.n}),
         el('td', null, stack), ...GRADES.map(g => el('td', {className: 'num', textContent: t[g]})),
         el('td', {className: 'num', textContent: (t['상'] / t.n * 100).toFixed(1) + '%'}), el('td', null, flag));
     }));
@@ -254,9 +276,9 @@ details[open] summary{margin-bottom:10px}
     if (!D.heat) { $('heat').replaceChildren(el('div', {className: 'empty', textContent: D.heat_reason})); return; }
     const teams = D.heat.teams.filter(t => (!state.div || t.div === state.div) && (!state.team || t.team === state.team));
     const head = el('tr', null, el('th', {textContent: '팀'}), ...D.heat.metrics.map(m => el('th', null, m.name, el('div', {className: 'muted', style: 'font-weight:400', textContent: m.bad === 'high' ? '많을수록 진하게' : '낮을수록 진하게'}))));
-    const rows = teams.map(t => el('tr', null, el('td', {textContent: t.team}), ...D.heat.metrics.map((m, j) => {
+    const rows = teams.map(t => el('tr', null, el('td', {className: 'nowrap', textContent: t.team}), ...D.heat.metrics.map((m, j) => {
       const v = t.values[j], b = t.badness[j];
-      const td = el('td', {className: 'cell', textContent: v == null ? '-' : v + m.unit});
+      const td = el('td', {className: 'cell', textContent: v == null ? '-' : v.toFixed(1) + m.unit});
       if (b != null) { td.style.background = `rgba(var(--heat),${(0.06 + 0.5 * b).toFixed(3)})`; if (b > 0.7) td.style.color = '#fff'; }
       return td;
     })));
@@ -304,6 +326,14 @@ details[open] summary{margin-bottom:10px}
   }
 
   // ── 5. 상세 ────────────────────────────────────────────
+  if (D.signals) {
+    const [head, ...body] = D.signals;
+    $('signals').replaceChildren(el('div', {className: 'tbl'}, el('table', null,
+      el('thead', null, el('tr', null, ...head.map(h => el('th', {textContent: h})))),
+      el('tbody', null, ...body.map(r => el('tr', null, ...r.map((v, i) => el('td', {textContent: v, className: i >= 4 ? 'num' : ''}))))))));
+  } else {
+    $('signals').replaceChildren(el('div', {className: 'empty', textContent: D.signals_reason}));
+  }
   $('grading').replaceChildren(...D.grading.map(r => el('tr', null, ...r.map((v, i) => el(i ? 'td' : 'th', {textContent: v ?? ''})))));
   $('notes').replaceChildren(...D.notes.map(([k, v]) => el('li', null, el('span', {textContent: k}), v)));
 

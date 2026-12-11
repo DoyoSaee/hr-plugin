@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["openpyxl>=3.1"]
 # ///
-"""make-dashboard: 퇴직위험_결과_YYYYMM.xlsx → dashboard.html + dashboard_share.html
+"""make-dashboard: 퇴직위험_결과_YYYYMM.xlsx → dashboard_YYYYMM.html + dashboard_share_YYYYMM.html
 
 DASHBOARD_PLAN.md를 코드로 옮긴 것이다. 대시보드는 보여주기만 한다. 점수와 등급은 다시 계산하지 않는다.
 
@@ -95,8 +95,10 @@ def read_result(path):
     emps = sheet_rows(wb, "직원별")
     teams = sheet_rows(wb, "조직별")
     grading = [list(r) for r in wb["채점"].iter_rows(values_only=True)] if "채점" in wb.sheetnames else []
+    # 신호 12개와 무게 (v0.1.1부터 결과에 들어감. 옛 결과에는 없을 수 있다)
+    signals = [list(r) for r in wb["신호"].iter_rows(values_only=True)] if "신호" in wb.sheetnames else None
     wb.close()
-    return base, kv, emps, teams, grading
+    return base, kv, emps, teams, grading, signals
 
 
 # ── 원본에서 팀 단위 표시용 집계 (점수 계산 아님) ───────────────────────────
@@ -221,8 +223,8 @@ h1{{font-size:20px;margin:0 0 4px}} .sub{{color:#5d6675;font-size:13px}}
 table{{border-collapse:collapse;width:100%;font-size:13px}} th{{font-size:12px;color:#5d6675;text-align:left;padding:7px 8px;border-bottom:1px solid #e3e6eb}}
 td{{padding:7px 8px;border-bottom:1px solid #e3e6eb}} td.n{{text-align:right;font-variant-numeric:tabular-nums}}
 .stack{{display:flex;height:12px;border-radius:3px;overflow:hidden;background:#f0f2f5;min-width:140px}} .stack i{{display:block;height:100%}}
-.note{{color:#5d6675;font-size:12.5px;margin-top:10px}}
-@media (max-width:700px){{.tiles{{grid-template-columns:repeat(3,1fr)}}}}
+.note{{color:#5d6675;font-size:12.5px;margin-top:10px}} .tbl{{overflow-x:auto}}
+@media (max-width:700px){{.tiles{{grid-template-columns:repeat(3,1fr)}} main{{padding:16px}}}}
 </style></head><body><main>
 <h1>퇴사 위험 요약 (공유용)</h1>
 <div class="sub">기준일 {e(str(base))} · 팀별 요약 숫자만 담았습니다. 직원 개인 정보는 없습니다.</div>
@@ -237,14 +239,14 @@ td{{padding:7px 8px;border-bottom:1px solid #e3e6eb}} td.n{{text-align:right;fon
 <p>상 {top}명 / 전체 {total}명 (<b id="n-ratio">{pct}%</b>) · 점수 받은 사람 {total - counts['미분류']}명</p>
 <p class="note">{e(FIXED_LINE)} 등급은 인원 비율(상 10% · 중 20% · 하 70%)로 나눴습니다. 미분류(휴직 등)도 전체 인원에 넣었습니다.</p>
 </div>
-<div class="card"><table>
+<div class="card"><div class="tbl"><table>
 <thead><tr><th>본부</th><th>팀</th><th>인원</th><th>구성 (상 · 중 · 하 · 미분류)</th><th>상</th><th>중</th><th>하</th><th>미분류</th><th>상 비율</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table></div>
+<tbody>{''.join(rows)}</tbody></table></div></div>
 </main></body></html>"""
 
 
 def run(result_path, source_path, out_dir):
-    base, kv, emp_rows, team_rows, grading = read_result(result_path)
+    base, kv, emp_rows, team_rows, grading, signals = read_result(result_path)
     heat = trend = None
     src_ids, src_names = set(), set()
     heat_reason = "원본 데이터 없음: 같은 달 원본 인사 데이터 엑셀을 함께 넣으면 팀별 지표를 보여 줍니다."
@@ -283,12 +285,14 @@ def run(result_path, source_path, out_dir):
             t["top_ratio"] = ratio.get((t["div"], t["team"]), 0.0)
 
     summary = [v for k, v in kv if k.startswith("요약")]
-    notes = [(k, v) for k, v in kv if k.startswith("반례") or k == "한계" or k.startswith("지운 기록")]
+    notes = [(k, v) for k, v in kv if k.startswith("반례") or k == "한계" or k.startswith("지운 기록") or k == "빠진 시트"]
     data = {
         "meta": {"base_date": str(base), "result_file": os.path.basename(result_path),
                  "source_file": os.path.basename(source_path) if source_path else ""},
         "summary": summary, "employees": employees, "teams": teams,
         "heat": heat, "heat_reason": heat_reason, "trend": trend, "trend_reason": trend_reason,
+        "signals": [[("" if v is None else str(v)) for v in r] for r in signals] if signals else None,
+        "signals_reason": "결과 엑셀에 「신호」 시트가 없습니다. hr-risk 0.1.1 이후 버전으로 다시 만들면 나옵니다.",
         "grading": [[("" if v is None else str(v)) for v in r] for r in grading], "notes": notes,
     }
     with open(TEMPLATE, encoding="utf-8") as f:
@@ -301,7 +305,9 @@ def run(result_path, source_path, out_dir):
     if [c for c in checks if not c["ok"]]:
         return 1, {"status": "failed", "checks": checks}
     os.makedirs(out_dir, exist_ok=True)
-    dash_path, share_path = os.path.join(out_dir, "dashboard.html"), os.path.join(out_dir, "dashboard_share.html")
+    ym = f"{base.year:04d}{base.month:02d}"     # 달마다 따로 남긴다 (지난달 화면을 덮어쓰지 않게)
+    dash_path = os.path.join(out_dir, f"dashboard_{ym}.html")
+    share_path = os.path.join(out_dir, f"dashboard_share_{ym}.html")
     with open(dash_path, "w", encoding="utf-8") as f:
         f.write(dash)
     with open(share_path, "w", encoding="utf-8") as f:
@@ -312,7 +318,8 @@ def run(result_path, source_path, out_dir):
                "source_used": bool(source_path), "checks": checks, "warnings": warnings}
 
 
-# ── 완료 조건 검사 (DASHBOARD_PLAN.md) ──────────────────────────────────
+# ── 완료 조건 검사 (DASHBOARD_PLAN.md 1~6 + 경고) ────────────────────────
+# 기준일이 다른 원본은 여기 오기 전에 Stop으로 멈추므로 검수 숫자에 세지 않는다.
 def verify(dash, share, data, counts, src_ids, src_names):
     checks = []
     add = lambda no, ok, msg: checks.append({"no": no, "ok": bool(ok), "check": msg})
@@ -339,7 +346,7 @@ def verify(dash, share, data, counts, src_ids, src_names):
     add(4, not re.search(r"P-\d{3}", share) and "<script" not in share, "공유용에 가명 번호·개인 행·스크립트 없음")
     ext = re.findall(r"""(?:src|href)\s*=\s*["']?https?:|url\(\s*["']?https?:|@import""", dash + share)
     add(5, not ext, f"외부 주소로 불러오는 것 {len(ext)}건")
-    add(6, True, "기준일 확인 통과 (다르면 여기 오기 전에 멈춤)")
+    add(6, FIXED_LINE in dash and FIXED_LINE in share, f"두 화면 위에 고정 문장 「{FIXED_LINE}」")
 
     warnings = []
     texts = data["summary"] + [r for e in data["employees"] for r in e["reasons"]] + [v for _, v in data["notes"]]
