@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>퇴사 위험 공유 요약 · 2026-04-30</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; margin: 0; padding: 32px; background: #f6f7f9; color: #1f2430; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #5b6270; font-size: 14px; margin-bottom: 20px; }
+  .notice { background: #fff8e1; border: 1px solid #f0d98a; border-radius: 8px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 24px; }
+  .card { background: #fff; border: 1px solid #e1e4ea; border-radius: 8px; padding: 14px; text-align: center; }
+  .card .label { font-size: 13px; color: #5b6270; }
+  .card .num { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .card.high .num { color: #c0392b; }
+  h2 { font-size: 17px; margin: 24px 0 10px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e1e4ea; border-radius: 8px; overflow: hidden; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid #eceef2; font-size: 14px; text-align: right; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { background: #f0f2f6; font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #eceef2; min-width: 200px; }
+  .bar span { display: block; height: 100%; }
+  .b-high { background: #c0392b; }
+  .b-mid { background: #e6a23c; }
+  .b-low { background: #7fb27e; }
+  .b-none { background: #b8bec9; }
+  .legend { font-size: 13px; color: #5b6270; margin-top: 8px; }
+  .foot { font-size: 12px; color: #7a818e; margin-top: 24px; line-height: 1.6; }
+  @media (max-width: 640px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>퇴사 위험 공유 요약</h1>
+  <div class="sub">기준일 2026-04-30 · 팀별 요약 숫자만 담았습니다 (직원 개인 정보 없음)</div>
+
+  <div class="notice">점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다.</div>
+
+  <div class="cards">
+    <div class="card"><div class="label">전체 인원</div><div class="num">4명</div></div>
+    <div class="card high"><div class="label">상</div><div class="num">2명</div></div>
+    <div class="card"><div class="label">중</div><div class="num">1명</div></div>
+    <div class="card"><div class="label">하</div><div class="num">1명</div></div>
+    <div class="card"><div class="label">미분류</div><div class="num">0명</div></div>
+  </div>
+
+  <h2>등급별 인원</h2>
+  <table>
+    <thead>
+      <tr><th>등급</th><th>인원</th><th>비율</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>상</td><td>2명</td><td>50%</td></tr>
+      <tr><td>중</td><td>1명</td><td>25%</td></tr>
+      <tr><td>하</td><td>1명</td><td>25%</td></tr>
+      <tr><td>미분류</td><td>0명</td><td>0%</td></tr>
+      <tr><td><strong>전체</strong></td><td><strong>4명</strong></td><td><strong>100%</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h2>팀별 구성</h2>
+  <table>
+    <thead>
+      <tr><th>본부</th><th>팀</th><th>인원</th><th>상</th><th>중</th><th>하</th><th>미분류</th><th>고위험 비율(상/전체)</th><th>등급 구성</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>가상본부</td><td>가상팀</td><td>4명</td><td>2명</td><td>1명</td><td>1명</td><td>0명</td><td>50%</td>
+        <td>
+          <div class="bar">
+            <span class="b-high" style="width:50%"></span>
+            <span class="b-mid" style="width:25%"></span>
+            <span class="b-low" style="width:25%"></span>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="legend">막대: <span style="color:#c0392b">상</span> · <span style="color:#e6a23c">중</span> · <span style="color:#7fb27e">하</span> (미분류 없음)</div>
+
+  <h2>고위험 비율</h2>
+  <table>
+    <thead>
+      <tr><th>구분</th><th>상 인원</th><th>전체 인원</th><th>고위험 비율(상/전체)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>회사 전체</td><td>2명</td><td>4명</td><td>50%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    미분류 인원도 전체 인원에 포함했습니다. 등급은 hr-risk 결과 값을 그대로 옮긴 것이며 다시 계산하지 않았습니다.
+  </div>
+
+</div>
+</body>
+</html>

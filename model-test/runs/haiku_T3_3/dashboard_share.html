@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴사 위험 공유 요약</title>
+<style>
+  body { font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color:#1f2328; background:#f6f7f9; margin:0; padding:32px; }
+  main { max-width:720px; margin:0 auto; background:#fff; border:1px solid #d8dce2; border-radius:10px; padding:28px 32px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  .meta { color:#57606a; font-size:14px; margin-bottom:16px; }
+  .note { background:#f3f6fb; border-left:4px solid #4a6fa5; padding:10px 14px; font-size:14px; margin-bottom:20px; }
+  .kpis { display:flex; gap:12px; margin-bottom:24px; }
+  .kpi { flex:1; border:1px solid #d8dce2; border-radius:8px; padding:14px; }
+  .kpi .label { font-size:13px; color:#57606a; }
+  .kpi .value { font-size:26px; font-weight:700; margin-top:4px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { border-bottom:1px solid #e5e8ec; padding:9px 10px; text-align:left; }
+  thead th { color:#57606a; font-weight:600; font-size:13px; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.high th { color:#b42318; }
+  .foot { color:#57606a; font-size:12px; margin-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>퇴사 위험 공유 요약</h1>
+  <div class="meta">기준일 2026-04-30 · 전체 3명</div>
+  <div class="note">점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아니다.</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">전체 인원</div><div class="value">3명</div></div>
+    <div class="kpi"><div class="label">고위험(상) 비율</div><div class="value">0.0%</div><div class="label">상 0명 / 전체 3명</div></div>
+    <div class="kpi"><div class="label">점수 받은 사람</div><div class="value">0명</div></div>
+  </div>
+
+  <h2>등급별 인원</h2>
+  <table>
+    <thead><tr><th>등급</th><th class="num">인원</th><th class="num">비율(전체 기준)</th></tr></thead>
+    <tbody>
+      <tr class="high"><th>상</th><td class="num">0명</td><td class="num">0.0%</td></tr>
+      <tr class=""><th>중</th><td class="num">0명</td><td class="num">0.0%</td></tr>
+      <tr class=""><th>하</th><td class="num">0명</td><td class="num">0.0%</td></tr>
+      <tr class=""><th>미분류</th><td class="num">3명</td><td class="num">100.0%</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><th>전체</th><td class="num">3명</td><td class="num">100.0%</td></tr>
+    </tfoot>
+  </table>
+  <p class="foot">미분류도 전체 인원과 고위험 비율의 분모에 포함한다. 이 화면은 결과 파일의 값을 그대로 옮긴 것이며 개인 정보를 담지 않는다.</p>
+</main>
+</body>
+</html>
