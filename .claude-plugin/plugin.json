@@ -1,9 +1,10 @@
 {
   "name": "hr-plugin",
-  "version": "0.1.2",
-  "description": "HR 퇴사 위험 순서(/hr-risk)와 대시보드(/make-dashboard) 플러그인",
+  "version": "0.1.3",
+  "description": "HR 퇴사 위험 순서(/hr-risk)와 대시보드(/make_dashboard) 플러그인",
   "author": {
     "name": "DoyoSaee"
   },
-  "keywords": ["hr", "attrition", "dashboard", "skills"]
+  "keywords": ["hr", "attrition", "dashboard", "skills"],
+  "skills": ["./hr-risk", "./make_dashboard"]
 }
