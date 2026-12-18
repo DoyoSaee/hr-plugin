@@ -1,6 +1,6 @@
 # hr-plugin
 
-매달 인사 데이터 엑셀을 넣으면 **퇴사 위험 순서(상/중/하)** 와 **대시보드**를 만드는 Claude Code 플러그인입니다.
+매달 인사 데이터 엑셀을 넣으면 **퇴사 위험 순서(상/중/하)** 와 **대시보드**를 만드는 Claude Code · Codex CLI 플러그인입니다.
 
 > 점수는 HR이 먼저 볼 순서이며 퇴사 확률이 아닙니다. 「꼭 붙잡을 사람」은 HR이 정합니다.
 
@@ -8,8 +8,11 @@
 | --- | --- | --- |
 | `/hr-risk` | 인사 데이터 엑셀로 이번 달 퇴사 위험 순서를 뽑을 때 | `퇴직위험_결과_YYYYMM.xlsx`(요약 · 직원별 · 조직별 · 신호 · 채점), `가명표_YYYYMM.xlsx`, 대화창 요약 3줄 |
 | `/make_dashboard` | 그 결과 엑셀을 화면으로 볼 때 | `dashboard.html`(HR 내부용), `dashboard_share.html`(팀별 요약만, 공유용) |
+| `monthly-report` | 이번 달 HR 보고를 한 번에 진행할 때 | 분석 · 화면 · 규칙 검토 · 최종 상태 |
 
-## 설치
+## 설치 (0.3.0)
+
+### Claude Code
 
 ```
 /plugin marketplace add DoyoSaee/hr-plugin
@@ -18,7 +21,22 @@
 
 설치하면 `/hr-plugin:hr-risk`, `/hr-plugin:make_dashboard`로 부릅니다. 스킬 이름 없이 「인사 데이터로 이번 달 퇴사 위험 순서 뽑아 줘」라고만 해도 맞는 스킬을 골라 씁니다. 새 버전은 `/plugin update hr-plugin@hr-team`으로 받습니다.
 
-계산 스크립트는 [uv](https://docs.astral.sh/uv/)로 실행합니다(`openpyxl`을 알아서 받습니다). uv가 없으면 `python3 -m pip install openpyxl` 후 `python3`로 실행합니다.
+### Codex CLI
+
+0.3.0이 있는 저장소 루트에서 로컬 설치합니다. 같은 이름의 다른 hr-team 마켓이 등록돼 있으면 먼저 출처를 확인하세요.
+
+```sh
+codex plugin marketplace add "$PWD"
+codex plugin add hr-plugin@hr-team
+codex plugin list
+```
+
+GitHub에 0.3.0이 올라간 뒤에는 첫 명령 대신 `codex plugin marketplace add https://github.com/DoyoSaee/hr-plugin.git`을 쓸 수 있습니다.
+설치 후 새 세션에서 `$hr-plugin:monthly-report 이번 달 HR 보고를 진행해줘`로 시작합니다. 분석만 할 때는 `$hr-plugin:hr-risk`, 화면만 만들 때는 `$hr-plugin:make-dashboard`를 사용합니다.
+
+두 환경 모두 월간 보고에는 Python 3와 uv가 필요합니다. Codex는 세션 설정에 따라 같은 세션에서 단계를 진행하거나 위임합니다. Luna·Terra 조합은 별도 CLI 실험에서 쓴 구성입니다. 설치만으로 모델이 지정되지는 않습니다. Claude Code의 Bash 공유 차단 훅은 Codex에서 보장되지 않습니다. 결과는 로컬에서만 사용하세요.
+
+단독 분석·화면 계산 스크립트는 [uv](https://docs.astral.sh/uv/)로 실행합니다(`openpyxl`을 알아서 받습니다). uv가 없으면 `python3 -m pip install openpyxl` 후 `python3`로 실행합니다.
 
 ## 쓰는 법
 
@@ -146,6 +164,10 @@ AI가 처음 쓴 기획서 초안([고도화기록/PLAN_v0_AI초안.md](고도�
 
 ```
 hr-plugin/
+├── .agents/plugins/       Codex 마켓플레이스
+├── .codex-plugin/         Codex 플러그인 설정
+├── codex-skills/          Codex용 진입점 3개
+├── monthly-report/        월간 보고 절차 · 공통 실행기 · 검토 규칙
 ├── .claude-plugin/        plugin.json · marketplace.json (hr-team)
 ├── hr-risk/               SKILL.md · scripts/hr_risk.py · references/rules.md
 ├── make_dashboard/        SKILL.md · DASHBOARD_PLAN.md · scripts/make_dashboard.py · assets/

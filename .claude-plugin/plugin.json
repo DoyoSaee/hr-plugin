@@ -1,6 +1,6 @@
 {
   "name": "hr-plugin",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "HR 퇴사 위험 순서(/hr-risk)와 대시보드(/make_dashboard), 월간 보고(/monthly-report)와 서브에이전트 3개 플러그인",
   "author": {
     "name": "DoyoSaee"

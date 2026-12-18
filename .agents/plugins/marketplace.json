@@ -1,0 +1,12 @@
+{
+  "name": "hr-team",
+  "interface": {"displayName": "HR Team"},
+  "plugins": [
+    {
+      "name": "hr-plugin",
+      "source": {"source": "local", "path": "./"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}

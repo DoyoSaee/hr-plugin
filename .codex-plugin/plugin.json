@@ -1,0 +1,8 @@
+{
+  "name": "hr-plugin",
+  "version": "0.3.0",
+  "description": "인사 엑셀 분석, 내부용·공유용 화면 생성, 월간 보고 검토",
+  "author": {"name": "DoyoSaee"},
+  "license": "MIT",
+  "skills": "./codex-skills/"
+}
