@@ -10,10 +10,10 @@ hr-analyst(분석), dashboard-builder(화면), hr-reviewer(검토) 세 서브에
 결과는 사용자가 정한 폴더에, 없으면 runs/<run 이름>/ 에 둔다.
 
 ## 0. 쓸 것 (폴더를 뒤져 찾지 않는다. 아래 경로를 그대로 쓴다)
-- 팀 규칙: `${CLAUDE_SKILL_DIR}/reference/team_rules.md` · 파일 계약: `${CLAUDE_SKILL_DIR}/reference/CONTRACT.md`
+- 팀 규칙: `${CLAUDE_SKILL_DIR}/reference/team_rules.md` (검토자에게 경로만 넘긴다)
 - 단계 실행기: `python3 ${CLAUDE_SKILL_DIR}/scripts/step.py <analyst|dashboard> <원본> <결과 폴더>`. 2주차 스크립트를 돌리고 계약 JSON까지 쓴다. 매번 같아야 하는 계산·옮겨 적기는 모델이 하지 않는다
 - 원본 기준값: `uv run -q ${CLAUDE_SKILL_DIR}/scripts/source_facts.py <원본>` → 기준일·직원 수
-- 시작할 때 규칙과 계약을 한 번 읽고, 원본 기준값을 한 번 뽑는다. 원본은 작업 폴더의 인사 데이터 엑셀이다.
+- 팀장은 규칙·계약 파일을 열지 않는다. 지킬 것은 실행기와 검토자가 맡는다. 시작할 때 원본 기준값만 한 번 뽑는다. 원본은 작업 폴더의 인사 데이터 엑셀이다.
 
 ## 1. 순서
 분석 → 화면 → 검토, 하나씩. 결과물이 나와야 다음으로 넘긴다. 팀원은 백그라운드로 돌리지 않고 끝날 때까지 기다린다.
@@ -25,7 +25,7 @@ hr-analyst(분석), dashboard-builder(화면), hr-reviewer(검토) 세 서브에
 - 목표: 그 단계에서 뭘 만들지 한 줄
 - 입력: 실행할 명령 한 줄(단계 실행기, 모두 절대 경로), 원본 기준값(기준일 · 직원 수)
   - 화면 단계에도 원본 엑셀 경로를 같이 준다. 팀별 · 월별 야근은 원본에만 있다
-- 제약: 팀 규칙 T1~T7 전문을 그대로 붙인다
+- 제약: 분석·화면은 「명령만 실행하고 파일을 손으로 고치지 않는다」 한 줄. 검토는 팀 규칙 파일 경로를 주고 T1~T7을 직접 읽게 한다
 - 완료 기준: 그 단계 결과물과 계약 JSON이 폴더에 생긴다
 - 반환 형식: 명령 출력 마지막 줄(JSON) 그대로 + `특이사항:` 한 줄(경고·빠진 시트·미분류 이유 중 눈여겨볼 것, 없으면 없음)
 - 검토 단계에는 읽을 파일 네 개(01, 02, 01의 summary_file, dashboard_share.html)의 경로만 준다. 숫자 대조는 01이 기준이라 결과 엑셀은 넘기지 않는다
@@ -34,7 +34,7 @@ hr-analyst(분석), dashboard-builder(화면), hr-reviewer(검토) 세 서브에
 - 분석 → 01_analyst.json, 화면 → 02_dashboard.json
 - 01·02의 숫자 일치는 단계 실행기가 검사한다. 팀장은 답의 JSON에서 기준일·직원 수가 원본 기준값과 같은지만 본다. 실행기가 멈추면(status stopped) 그 이유로 5번 멈춤을 따른다
 - 특이사항은 판정을 바꾸지 않지만 마지막 보고에 옮긴다
-- 03_review.json 과 final.json 은 팀장이 쓴다
+- 팀장이 검토 답을 `03_review.json`에 `{"verdict": "PASS 또는 FAIL", "failed": ["T번호"]}`로, 최종 상태를 `final.json`에 `{"status": "완료 또는 보류", "reason": "한 줄"}`로 쓴다. 파일을 다시 열어 확인하지 않는다
 
 ## 4. 검토
 - FAIL 이면 문제를 만든 단계에 T 번호와 이유를 넣어 딱 한 번만 다시 맡긴다
