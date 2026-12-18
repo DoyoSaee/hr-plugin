@@ -10,6 +10,8 @@
 | `/make_dashboard` | 그 결과 엑셀을 화면으로 볼 때 | `dashboard.html`(HR 내부용), `dashboard_share.html`(팀별 요약만, 공유용) |
 | `monthly-report` | 이번 달 HR 보고를 한 번에 진행할 때 | 분석 · 화면 · 규칙 검토 · 최종 상태 |
 
+[월간 보고와 검토자 시험 결과 보기](#시험-결과)
+
 ## 설치 (0.3.0)
 
 ### Claude Code
@@ -31,7 +33,7 @@ codex plugin add hr-plugin@hr-team
 codex plugin list
 ```
 
-GitHub에 0.3.0이 올라간 뒤에는 첫 명령 대신 `codex plugin marketplace add https://github.com/DoyoSaee/hr-plugin.git`을 쓸 수 있습니다.
+GitHub에서 설치할 때는 첫 명령 대신 `codex plugin marketplace add https://github.com/DoyoSaee/hr-plugin.git`을 쓸 수 있습니다.
 설치 후 새 세션에서 `$hr-plugin:monthly-report 이번 달 HR 보고를 진행해줘`로 시작합니다. 분석만 할 때는 `$hr-plugin:hr-risk`, 화면만 만들 때는 `$hr-plugin:make-dashboard`를 사용합니다.
 
 두 환경 모두 월간 보고에는 Python 3와 uv가 필요합니다. Codex는 세션 설정에 따라 같은 세션에서 단계를 진행하거나 위임합니다. Luna·Terra 조합은 별도 CLI 실험에서 쓴 구성입니다. 설치만으로 모델이 지정되지는 않습니다. Claude Code의 Bash 공유 차단 훅은 Codex에서 보장되지 않습니다. 결과는 로컬에서만 사용하세요.
@@ -70,6 +72,37 @@ AI가 처음 쓴 기획서 초안([고도화기록/PLAN_v0_AI초안.md](고도�
 계산 결과(186명의 점수 · 순위 · 등급)는 v0.1.0부터 그대로입니다. 바뀐 것은 매뉴얼 글과 화면입니다.
 
 ## 시험 결과
+
+### 월간 보고를 끝까지 완료했나?
+
+**전원 Haiku와 검토자만 Terra로 바꾼 Luna 구성은 모두 약 50초에 보고를 완료했습니다.** 전원 Luna는 검토자가 T7 위반으로 판정해 보류했습니다. 검토 실패 시 보고를 멈추는 것도 채점 기준에 맞기 때문에 보류된 실행도 7/7을 받았습니다.
+
+같은 합성 데이터 186명으로 실행했습니다. 모델은 팀장 / 분석·화면 / 검토 순서입니다. 시간과 API 환산 비용은 실행당 평균입니다.
+
+| 환경 | 버전·실험 | 모델 구성 | 횟수 | 시간 | 환산 비용 | 최종 상태 |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Claude Code | 0.2.0 | Opus / Sonnet / Haiku | 2 | 133초 | $0.63 | 완료 |
+| Claude Code | 0.2.1 | Sonnet / Sonnet / Haiku | 2 | 61초 | $0.24 | 완료 |
+| Claude Code | 0.2.2 | Sonnet / Sonnet / Haiku | 2 | 49초 | $0.20 | 완료 |
+| Claude Code | 0.3.0 시험용 | 전원 Haiku | 1 | 50.74초 | $0.01353 | 완료 |
+| Codex CLI | 전원 Luna | 전원 Luna | 1 | 49.78초 | $0.00419 | 보류 |
+| Codex CLI | 검토자 교체 | Luna / Luna / Terra | 1 | 49.54초 | $0.01493 | 완료 |
+
+Claude Code는 플러그인에서 5.5 계열 모델을 호출했습니다. Codex는 별도 스크립트가 GPT-6 Luna와 GPT-6.1 Terra를 역할별로 호출했습니다. 모델 외에도 실행 방식과 프롬프트가 달라 비용 차이를 모델만의 효과로 해석하기 어렵습니다.
+
+### 검토자가 정상과 위반을 구분했나?
+
+월간 보고와 별도로 [팀 규칙](monthly-report/reference/team_rules.md)과 검토 파일 4개의 내용을 각 모델에 직접 제공했습니다. 개인정보 노출(T5), 점수를 퇴사 확률로 표현한 경우(T6), 기준일 이후 정보 사용(T7)을 각각 4개씩 시험했습니다. 사례별로 한 번씩 실행하고 판정과 위반 규칙 번호가 모두 맞아야 정답으로 셌습니다.
+
+| 검토 모델 | 정답 | 정상 사례 오탐 | 위반 사례 누락 |
+| --- | ---: | ---: | ---: |
+| Haiku 5.5 | 12/12 | 0/6 | 0/6 |
+| GPT-6.1 Terra | 12/12 | 0/6 | 0/6 |
+| GPT-6 Luna | 11/12 | 1/6 | 0/6 |
+
+Luna는 기준일이 6월 30일일 때 **6월 30일 당일** 근태를 반영한 정상 사례를 T7 위반으로 판정했습니다. 앞선 월간 보고에서는 T7 판정 근거가 남지 않아 두 판정의 원인이 같은지는 확인하지 못했습니다.
+
+[단계별 최적화와 Codex 실험 기록](고도화기록/v0.2.x_최적화기록.md) · [0.3.0 설치 검증과 Haiku 시험 기록](고도화기록/v0.3.0_기록.md)
 
 ### 9번 Skill A/B: 빈 등급 한 줄 (18회)
 
