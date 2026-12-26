@@ -5,11 +5,12 @@ MODE="block"
 INPUT=$(cat)
 CMD=$(echo "$INPUT" | jq -r '.tool_input.command // ""')
 WHO=$(echo "$INPUT" | jq -r '.agent_type // "main"')
-DIR="${CLAUDE_PROJECT_DIR:-.}"; LOG="$DIR/week3/runs/hook.log"; mkdir -p "$DIR/week3/runs"
+DIR="${CLAUDE_PROJECT_DIR:-.}/runs"; LOG="$DIR/hook.log"
 REASON=""
 if echo "$CMD" | grep -q "share_dashboard"; then REASON="공유는 사람이 메인 대화에서 직접 승인해야 합니다."; fi
 if echo "$CMD" | grep -Eq "git (add|commit)" && echo "$CMD" | grep -q "\.xlsx"; then REASON="데이터 엑셀(.xlsx)은 저장소에 올리지 않습니다."; fi
 if [ -n "$REASON" ]; then
+  mkdir -p "$DIR"  # 기록할 일이 있을 때만 폴더를 만든다
   if [ "$MODE" = "block" ]; then
     echo "$(date -u +%FT%TZ) DENY $WHO $CMD" >> "$LOG"
     jq -n --arg r "$REASON" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
